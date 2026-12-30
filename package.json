@@ -1,0 +1,393 @@
+{
+  "name": "specflow",
+  "displayName": "SpecFlow for Spec Kit",
+  "description": "Run the spec-kit workflow as review-gated stages in VS Code — one git worktree per requirement, powered by GitHub Copilot models.",
+  "version": "0.1.0",
+  "publisher": "specflow-dev",
+  "author": "SpecFlow contributors",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "AI",
+    "SCM Providers",
+    "Other"
+  ],
+  "keywords": [
+    "spec-kit",
+    "spec-driven-development",
+    "copilot",
+    "worktree",
+    "ai",
+    "vscode-extension"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "SpecFlow creates git worktrees and runs AI-driven commands; it requires a trusted workspace."
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "SpecFlow manages local git worktrees and cannot run in a virtual workspace."
+    }
+  },
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onView:specflow.dashboard",
+    "onView:specflow.features",
+    "onWebviewPanel:specflow.feature",
+    "onCommand:specflow.newRequirement",
+    "onCommand:specflow.initProject",
+    "onCommand:specflow.refresh",
+    "onCommand:specflow.pruneWorktrees",
+    "onCommand:specflow.openFeature",
+    "onCommand:specflow.showChanges",
+    "onCommand:specflow.runStage",
+    "onCommand:specflow.approveStage",
+    "onCommand:specflow.requestChanges",
+    "onCommand:specflow.rerunStage",
+    "onCommand:specflow.openArtifact",
+    "onCommand:specflow.openWorktree",
+    "onCommand:specflow.removeWorktree",
+    "onCommand:specflow.deleteRequirement",
+    "onCommand:specflow.archiveFeature",
+    "onCommand:specflow.selectModel",
+    "onCommand:specflow.cancelRun",
+    "onCommand:specflow.showRunLog",
+    "onCommand:specflow.buildVsix"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "specflow",
+          "title": "SpecFlow",
+          "icon": "resources/specflow.svg"
+        }
+      ]
+    },
+    "views": {
+      "specflow": [
+        {
+          "id": "specflow.dashboard",
+          "type": "webview",
+          "name": "Overview",
+          "contextualTitle": "SpecFlow"
+        },
+        {
+          "id": "specflow.features",
+          "name": "Features"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "specflow.features",
+        "contents": "Create a requirement to start the spec-kit workflow in its own worktree.\n[New Requirement](command:specflow.newRequirement)\n[Initialize Spec Kit](command:specflow.initProject)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "specflow.newRequirement",
+        "title": "New Requirement",
+        "category": "SpecFlow",
+        "icon": "$(add)"
+      },
+      {
+        "command": "specflow.selectProject",
+        "title": "Select Project",
+        "category": "SpecFlow",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "specflow.initProject",
+        "title": "Initialize Spec Kit",
+        "category": "SpecFlow",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "specflow.refresh",
+        "title": "Refresh Features",
+        "category": "SpecFlow",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "specflow.pruneWorktrees",
+        "title": "Reconcile Worktrees",
+        "category": "SpecFlow",
+        "icon": "$(git-branch)"
+      },
+      {
+        "command": "specflow.openFeature",
+        "title": "Open Feature",
+        "category": "SpecFlow"
+      },
+      {
+        "command": "specflow.showChanges",
+        "title": "View Changes",
+        "category": "SpecFlow"
+      },
+      {
+        "command": "specflow.runStage",
+        "title": "Run Stage",
+        "category": "SpecFlow"
+      },
+      {
+        "command": "specflow.approveStage",
+        "title": "Approve and Continue",
+        "category": "SpecFlow"
+      },
+      {
+        "command": "specflow.requestChanges",
+        "title": "Request Changes",
+        "category": "SpecFlow"
+      },
+      {
+        "command": "specflow.rerunStage",
+        "title": "Re-run Stage",
+        "category": "SpecFlow"
+      },
+      {
+        "command": "specflow.openArtifact",
+        "title": "Open Artifact",
+        "category": "SpecFlow"
+      },
+      {
+        "command": "specflow.openWorktree",
+        "title": "Open Worktree",
+        "category": "SpecFlow"
+      },
+      {
+        "command": "specflow.removeWorktree",
+        "title": "Remove Worktree",
+        "category": "SpecFlow"
+      },
+      {
+        "command": "specflow.deleteRequirement",
+        "title": "Delete Requirement and Worktree",
+        "category": "SpecFlow"
+      },
+      {
+        "command": "specflow.archiveFeature",
+        "title": "Archive Feature",
+        "category": "SpecFlow"
+      },
+      {
+        "command": "specflow.selectModel",
+        "title": "Select Model",
+        "category": "SpecFlow"
+      },
+      {
+        "command": "specflow.cancelRun",
+        "title": "Cancel Run",
+        "category": "SpecFlow"
+      },
+      {
+        "command": "specflow.showRunLog",
+        "title": "Show Run Log",
+        "category": "SpecFlow"
+      },
+      {
+        "command": "specflow.buildVsix",
+        "title": "Build VSIX Package",
+        "category": "SpecFlow",
+        "icon": "$(package)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "specflow.initProject",
+          "when": "view == specflow.dashboard && !specflow.specKitReady",
+          "group": "navigation@0"
+        },
+        {
+          "command": "specflow.newRequirement",
+          "when": "view == specflow.dashboard || view == specflow.features",
+          "group": "navigation@1"
+        },
+        {
+          "command": "specflow.refresh",
+          "when": "view == specflow.dashboard",
+          "group": "navigation@2"
+        },
+        {
+          "command": "specflow.buildVsix",
+          "when": "view == specflow.dashboard && specflow.devMode",
+          "group": "navigation@3"
+        },
+        {
+          "command": "specflow.selectProject",
+          "when": "view == specflow.features",
+          "group": "navigation@0"
+        },
+        {
+          "command": "specflow.refresh",
+          "when": "view == specflow.features",
+          "group": "navigation@2"
+        },
+        {
+          "command": "specflow.pruneWorktrees",
+          "when": "view == specflow.features",
+          "group": "navigation@3"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "specflow.openFeature",
+          "when": "view == specflow.features && viewItem == feature",
+          "group": "inline@1"
+        },
+        {
+          "command": "specflow.runStage",
+          "when": "view == specflow.features && viewItem == feature",
+          "group": "navigation@1"
+        },
+        {
+          "command": "specflow.approveStage",
+          "when": "view == specflow.features && viewItem == feature",
+          "group": "navigation@2"
+        },
+        {
+          "command": "specflow.openWorktree",
+          "when": "view == specflow.features && viewItem == feature",
+          "group": "navigation@3"
+        },
+        {
+          "command": "specflow.showChanges",
+          "when": "view == specflow.features && viewItem == feature",
+          "group": "navigation@4"
+        },
+        {
+          "command": "specflow.deleteRequirement",
+          "when": "view == specflow.features && viewItem == feature",
+          "group": "destructive@1"
+        },
+        {
+          "command": "specflow.removeWorktree",
+          "when": "view == specflow.features && viewItem == feature",
+          "group": "destructive@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "SpecFlow",
+      "properties": {
+        "specflow.git.worktreeRoot": {
+          "type": "string",
+          "default": "",
+          "description": "Parent directory for worktrees. Empty creates a sibling <repo>-worktrees folder."
+        },
+        "specflow.git.baseBranch": {
+          "type": "string",
+          "default": "",
+          "description": "Default base branch for new requirements. Empty uses the current branch."
+        },
+        "specflow.git.branchPrefix": {
+          "type": "string",
+          "default": "",
+          "description": "Optional prefix prepended to generated branch names."
+        },
+        "specflow.git.autoCommit": {
+          "type": "string",
+          "enum": [
+            "off",
+            "stage",
+            "task"
+          ],
+          "default": "stage",
+          "description": "When SpecFlow commits artifacts and code."
+        },
+        "specflow.feature.numbering": {
+          "type": "string",
+          "enum": [
+            "sequential",
+            "timestamp"
+          ],
+          "default": "sequential",
+          "description": "Feature directory numbering strategy."
+        },
+        "specflow.worktree.openMode": {
+          "type": "string",
+          "enum": [
+            "addToWorkspace",
+            "newWindow",
+            "none"
+          ],
+          "default": "addToWorkspace",
+          "description": "How a newly created worktree is opened."
+        },
+        "specflow.model.default": {
+          "type": "string",
+          "default": "",
+          "description": "Preferred Copilot model id. Empty picks the first available model."
+        },
+        "specflow.model.perStage": {
+          "type": "object",
+          "default": {},
+          "description": "Optional model id overrides per stage."
+        },
+        "specflow.tools.commandApproval": {
+          "type": "string",
+          "enum": [
+            "always",
+            "allowlist",
+            "never"
+          ],
+          "default": "always",
+          "description": "Approval policy for commands requested by the model."
+        },
+        "specflow.tools.commandAllowlist": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "npm test",
+            "npm run lint",
+            "pytest"
+          ],
+          "description": "Commands that may run without confirmation when policy is allowlist."
+        },
+        "specflow.context.maxFiles": {
+          "type": "number",
+          "default": 40
+        },
+        "specflow.state.retainRuns": {
+          "type": "number",
+          "default": 30
+        },
+        "specflow.vsix.outputDir": {
+          "type": "string",
+          "default": "",
+          "description": "Where Build VSIX Package writes the .vsix file. Empty uses the extension's dist folder; relative paths resolve from the workspace folder."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "check": "tsc -p ./ --noEmit && tsc -p tsconfig.webview.json --noEmit",
+    "compile": "tsc -p ./",
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "vsix": "node scripts/build-vsix.mjs",
+    "test": "npm run check && npm run test:smoke",
+    "test:smoke": "npm run compile && node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/vscode": "^1.100.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.7.0"
+  },
+  "dependencies": {
+    "dompurify": "^3.5.2",
+    "marked": "^18.4.4"
+  },
+  "overrides": {
+    "minimatch": "^11.0.30"
+  }
+}

@@ -1,0 +1,64 @@
+name: Bug report
+description: Something in SpecFlow is not working as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. **Do not report security vulnerabilities here** — use the repository's private vulnerability reporting as described in `SECURITY.md`.
+
+        Please remove API keys, tokens, and private repository content from logs and screenshots before posting.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open repository ...
+        2. Click New Requirement ...
+        3. Run Specify ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SpecFlow version
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: vscode
+    attributes:
+      label: VS Code version and OS
+      placeholder: VS Code 1.100.0, macOS 15
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant output and run log
+      description: Output from the "SpecFlow" and "SpecFlow Init" channels and any relevant lines from `<git-common-dir>/specflow/features/<id>/runs/*/events.jsonl`.
+      render: text
+  - type: dropdown
+    id: approval-policy
+    attributes:
+      label: Command approval policy
+      options:
+        - always (default)
+        - allowlist
+        - never
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and this has not been reported yet.
+          required: true
+        - label: I removed secrets and private repository content from this report.
+          required: true
