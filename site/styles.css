@@ -2358,6 +2358,18 @@ ol {
   color: var(--text);
 }
 
+.footer-bottom a {
+  color: var(--text-2);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 65%, transparent);
+  text-underline-offset: 3px;
+  transition: color 0.18s ease;
+}
+
+.footer-bottom a:hover {
+  color: var(--accent);
+}
+
 .footer-bottom {
   display: flex;
   justify-content: space-between;

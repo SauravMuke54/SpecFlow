@@ -1,6 +1,6 @@
 # Contributing to SpecFlow
 
-Thanks for taking the time to help! Bug reports, documentation fixes, design feedback, and pull requests are all welcome.
+Thanks for taking the time to help! Bug reports, documentation fixes, design feedback, and pull requests are all welcome. SpecFlow is created and maintained by [Saurav Muke](https://github.com/SauravMuke54) ([LinkedIn](https://www.linkedin.com/in/saurav-muke-0613b1182/)).
 
 By participating you agree to follow the [Code of Conduct](./CODE_OF_CONDUCT.md). For security issues, do **not** open a public issue — follow [SECURITY.md](./SECURITY.md).
 
@@ -82,7 +82,7 @@ For UI changes, also run the extension in the Extension Development Host (or ren
 
 ## Releasing (maintainers)
 
-1. Set `publisher` in `package.json` to the verified Marketplace publisher ID, and add `repository`, `homepage`, and `bugs` URLs. Until `repository` is present, the VSIX build passes `--allow-missing-repository --no-rewrite-relative-links`; once it is present, vsce rewrites relative links and images in the packaged README to the repository URL.
+1. Confirm `publisher` in `package.json` (`mukesaurav`) matches the verified Marketplace publisher ID, and add `repository`, `homepage`, and `bugs` URLs. Until `repository` is present, the VSIX build passes `--allow-missing-repository --no-rewrite-relative-links`; once it is present, vsce rewrites relative links and images in the packaged README to the repository URL.
 2. Update the version in `package.json` and add a matching `CHANGELOG.md` entry.
 3. Run `npm ci && npm test && npm run vsix`.
 4. Install the resulting `.vsix` in a clean VS Code profile and walk through the quick start steps, including **Initialize Spec Kit** and stage approval.
