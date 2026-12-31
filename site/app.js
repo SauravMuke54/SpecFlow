@@ -1,5 +1,6 @@
 /* SpecFlow website interactions — no dependencies, no build step. */
 (() => {
+  // biome-ignore lint/suspicious/noRedundantUseStrict: This is a classic browser script, not an ES module.
   'use strict';
 
   const html = document.documentElement;
@@ -127,7 +128,9 @@
     // content stays visible when scripting is unavailable or motion is reduced.
     html.classList.add('js');
     for (const el of reveals) {
-      const siblings = el.parentElement ? Array.from(el.parentElement.children).filter((c) => c.classList.contains('reveal')) : [];
+      const siblings = el.parentElement
+        ? Array.from(el.parentElement.children).filter((c) => c.classList.contains('reveal'))
+        : [];
       const order = Math.max(0, siblings.indexOf(el));
       el.style.transitionDelay = `${Math.min(order, 5) * 70}ms`;
     }
@@ -172,7 +175,8 @@
     tab.addEventListener('keydown', (event) => {
       let nextIndex = null;
       if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (index + 1) % stageTabs.length;
-      else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (index - 1 + stageTabs.length) % stageTabs.length;
+      else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp')
+        nextIndex = (index - 1 + stageTabs.length) % stageTabs.length;
       else if (event.key === 'Home') nextIndex = 0;
       else if (event.key === 'End') nextIndex = stageTabs.length - 1;
       if (nextIndex === null) return;

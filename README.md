@@ -59,7 +59,7 @@ SpecFlow is not yet published to the VS Code Marketplace. Install a packaged VSI
 ```bash
 npm ci
 npm run build       # bundle extension + webview assets into dist/
-npm test            # strict type check + smoke tests
+npm test            # lint + strict type check + smoke tests
 npm run vsix        # package dist/specflow-0.1.0.vsix
 ```
 

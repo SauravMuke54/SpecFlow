@@ -1,6 +1,6 @@
 import path from 'node:path';
-import { FeatureRecord, GateResult } from '../types';
-import { StageDefinition } from './definitions';
+import type { FeatureRecord, GateResult } from '../types';
+import type { StageDefinition } from './definitions';
 import { checklistStats, extractClarifications, listFiles, parseTasks, readIfExists } from './parsers';
 
 export async function validateArtifacts(

@@ -1,15 +1,15 @@
-import * as vscode from 'vscode';
 import { existsSync } from 'node:fs';
 import * as path from 'node:path';
+import * as vscode from 'vscode';
 import { registerCommands } from './commands';
+import { isGitRepo, primaryWorktreeRoot } from './git/gitCli';
 import { SpecFlowService } from './orchestrator/service';
 import { ProjectStore } from './state/projects';
-import { isGitRepo, primaryWorktreeRoot } from './git/gitCli';
-import { Logger } from './util/logger';
-import { FeaturesTreeProvider } from './ui/tree';
-import { StatusBar } from './ui/statusBar';
-import { FeaturePanels } from './ui/featurePanel';
 import { DashboardViewProvider } from './ui/dashboardView';
+import { FeaturePanels } from './ui/featurePanel';
+import { StatusBar } from './ui/statusBar';
+import { FeaturesTreeProvider } from './ui/tree';
+import { Logger } from './util/logger';
 
 async function resolveRepoRoot(candidate: string): Promise<string | undefined> {
   try {

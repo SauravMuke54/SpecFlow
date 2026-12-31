@@ -1,7 +1,7 @@
-import * as vscode from 'vscode';
-import { FeatureRecord } from '../../types';
-import { ApprovalService } from '../approvals';
-import { Logger } from '../../util/logger';
+import type * as vscode from 'vscode';
+import type { FeatureRecord } from '../../types';
+import type { Logger } from '../../util/logger';
+import type { ApprovalService } from '../approvals';
 
 export interface StageCompletion {
   summary: string;

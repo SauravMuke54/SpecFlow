@@ -10,12 +10,12 @@ import { commandEnvironment } from '../commandEnv';
 import { isSensitivePath, relativeTo, resolveInside } from '../sandbox';
 import { assertSpecPathAllowed } from '../specPaths';
 import {
-  AgentTool,
+  type AgentTool,
   optionalBoolean,
   optionalNumber,
   stringArray,
   stringInput,
-  ToolContext,
+  type ToolContext,
   truncate,
 } from './types';
 
@@ -39,7 +39,11 @@ async function writeFile(context: ToolContext, relative: string, content: string
   const beforeHash = await hashFile(absolute);
   await fs.mkdir(path.dirname(absolute), { recursive: true });
   await fs.writeFile(absolute, content, 'utf8');
-  await context.onFileChanged(await relativeTo(context.cwd, absolute), beforeHash, createHash('sha256').update(content).digest('hex'));
+  await context.onFileChanged(
+    await relativeTo(context.cwd, absolute),
+    beforeHash,
+    createHash('sha256').update(content).digest('hex'),
+  );
 }
 
 async function walkFiles(cwd: string, limit: number): Promise<string[]> {
@@ -71,7 +75,8 @@ async function walkFiles(cwd: string, limit: number): Promise<string[]> {
 
 const readFileTool: AgentTool = {
   name: 'read_file',
-  description: 'Read a text file inside the worktree. Use this to inspect spec-kit templates, specs, plan, tasks, and source files.',
+  description:
+    'Read a text file inside the worktree. Use this to inspect spec-kit templates, specs, plan, tasks, and source files.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -92,7 +97,10 @@ const readFileTool: AgentTool = {
     const start = Math.max(1, optionalNumber(input, 'startLine', 1));
     const end = Math.min(lines.length, optionalNumber(input, 'endLine', lines.length));
     return truncate(
-      lines.slice(start - 1, end).map((line, index) => `${start + index}| ${line}`).join('\n'),
+      lines
+        .slice(start - 1, end)
+        .map((line, index) => `${start + index}| ${line}`)
+        .join('\n'),
     );
   },
 };
@@ -158,7 +166,8 @@ const searchTool: AgentTool = {
 
 const writeFileTool: AgentTool = {
   name: 'write_file',
-  description: 'Create or replace a text file inside the worktree. Use absolute-safe relative paths from the worktree root.',
+  description:
+    'Create or replace a text file inside the worktree. Use absolute-safe relative paths from the worktree root.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -177,7 +186,8 @@ const writeFileTool: AgentTool = {
 
 const applyPatchTool: AgentTool = {
   name: 'apply_patch',
-  description: 'Make targeted text replacements in an existing file. Provide replacements with find and replace strings.',
+  description:
+    'Make targeted text replacements in an existing file. Provide replacements with find and replace strings.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -234,7 +244,8 @@ const applyPatchTool: AgentTool = {
 
 const runCommandTool: AgentTool = {
   name: 'run_command',
-  description: 'Run a shell command in the worktree. Requires user approval unless allowlisted. Do not run git branch/checkout/worktree/reset/clean/push commands.',
+  description:
+    'Run a shell command in the worktree. Requires user approval unless allowlisted. Do not run git branch/checkout/worktree/reset/clean/push commands.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -248,7 +259,8 @@ const runCommandTool: AgentTool = {
     // Defence in depth: SpecFlow owns branches, worktrees and history rewriting.
     // This is not a sandbox boundary — every command is still shown to the user
     // for approval unless it exactly matches the configured allowlist.
-    const blocked = /\bgit\b[^;&|]*\b(checkout|switch|branch|worktree|reset|clean|push|rebase|merge|cherry-pick)\b/i.test(command);
+    const blocked =
+      /\bgit\b[^;&|]*\b(checkout|switch|branch|worktree|reset|clean|push|rebase|merge|cherry-pick)\b/i.test(command);
     if (blocked) {
       throw new Error('SpecFlow owns git branches, worktrees and history; that git command is blocked');
     }
@@ -341,7 +353,9 @@ const askUserTool: AgentTool = {
     const question = stringInput(input, 'question');
     const options = stringArray(input, 'options');
     const answer = await context.askUser(question, options);
-    return answer ? `User answered: ${answer}` : 'User did not provide an answer; make a reasonable assumption and document it.';
+    return answer
+      ? `User answered: ${answer}`
+      : 'User did not provide an answer; make a reasonable assumption and document it.';
   },
 };
 

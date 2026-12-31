@@ -1,5 +1,5 @@
-import * as vscode from 'vscode';
 import path from 'node:path';
+import type * as vscode from 'vscode';
 import { addRecentProject } from './projectList';
 
 const ACTIVE_PROJECT_KEY = 'specflow.activeProject';

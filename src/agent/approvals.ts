@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { Logger } from '../util/logger';
+import type { Logger } from '../util/logger';
 
 export type ApprovalPolicy = 'always' | 'allowlist' | 'never';
 

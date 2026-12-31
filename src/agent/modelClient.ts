@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
-import { StageId, FeatureRecord } from '../types';
+import type { FeatureRecord, StageId } from '../types';
 import { SpecFlowError } from '../util/errors';
-import { Logger } from '../util/logger';
+import type { Logger } from '../util/logger';
 
 export class ModelClient {
   constructor(private readonly logger: Logger) {}

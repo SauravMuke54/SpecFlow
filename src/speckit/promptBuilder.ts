@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { StageDefinition } from '../stages/definitions';
-import { FeatureRecord } from '../types';
-import { COMMAND_BY_STAGE, SpecKitLayout } from './locator';
+import type { StageDefinition } from '../stages/definitions';
+import type { FeatureRecord } from '../types';
+import { COMMAND_BY_STAGE, type SpecKitLayout } from './locator';
 
 export interface PromptInput {
   stage: StageDefinition;

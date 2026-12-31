@@ -1,4 +1,4 @@
-import { constants, promises as fs } from 'node:fs';
+import { constants, type Dirent, promises as fs } from 'node:fs';
 import path from 'node:path';
 import { resolveInside } from '../agent/sandbox';
 import { locateSpecKit } from './locator';
@@ -44,7 +44,13 @@ function shouldSkipSpecifyFile(relativePosix: string): boolean {
 
 function safeRelativePath(value: string): string | undefined {
   const normalized = path.posix.normalize(value.replace(/\\/g, '/'));
-  if (!normalized || normalized === '.' || normalized.startsWith('/') || normalized === '..' || normalized.startsWith('../')) {
+  if (
+    !normalized ||
+    normalized === '.' ||
+    normalized.startsWith('/') ||
+    normalized === '..' ||
+    normalized.startsWith('../')
+  ) {
     return undefined;
   }
   return normalized;
@@ -90,7 +96,7 @@ async function copySpecifyDirectory(projectRoot: string, worktreeRoot: string, c
 
   async function visit(relativeDir: string): Promise<void> {
     const sourceDir = relativeDir ? path.join(sourceRoot, relativeDir) : sourceRoot;
-    let entries;
+    let entries: Dirent[];
     try {
       entries = await fs.readdir(sourceDir, { withFileTypes: true });
     } catch {
@@ -193,12 +199,7 @@ export async function provisionSpecKit(projectRoot: string, worktreePath: string
 
   await copySpecifyDirectory(projectRootReal, worktreeRootReal, copied);
   for (const relative of await integrationFiles(projectRootReal)) {
-    await copyMissingFile(
-      worktreeRootReal,
-      relative,
-      path.join(projectRootReal, ...relative.split('/')),
-      copied,
-    );
+    await copyMissingFile(worktreeRootReal, relative, path.join(projectRootReal, ...relative.split('/')), copied);
   }
   return { copied };
 }

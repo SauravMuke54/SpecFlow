@@ -130,7 +130,7 @@ export interface StreamOptions {
   token?: CancellationTokenLike;
 }
 
-// eslint-disable-next-line no-control-regex
+// biome-ignore lint/suspicious/noControlCharactersInRegex: ANSI escape sequences are intentionally matched here.
 const ANSI_PATTERN = /\u001b\[[0-?]*[ -/]*[@-~]|\u001b\][^\u0007]*(?:\u0007|\u001b\\)/g;
 
 function cleanLine(line: string): string {

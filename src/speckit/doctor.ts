@@ -1,7 +1,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { isGitRepo } from '../git/gitCli';
-import { CliInfo, detectCli, INIT_HINT, UV_INSTALL_HINT } from './cli';
+import { type CliInfo, detectCli, INIT_HINT, UV_INSTALL_HINT } from './cli';
 import { hasSpecKit } from './locator';
 
 export interface DoctorCheck {

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readFile, realpath, stat } from 'node:fs/promises';
 /**
  * Tiny zero-dependency static server for previewing the project website locally.
  *
@@ -6,7 +7,6 @@
  *   PORT=8080 npm run site:serve
  */
 import { createServer } from 'node:http';
-import { readFile, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 

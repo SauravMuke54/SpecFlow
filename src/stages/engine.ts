@@ -1,23 +1,23 @@
-import * as vscode from 'vscode';
 import * as path from 'node:path';
-import { ApprovalService, ApprovalPolicy } from '../agent/approvals';
-import { ModelClient } from '../agent/modelClient';
-import { runAgentLoop, LoopResult } from '../agent/loop';
+import * as vscode from 'vscode';
+import { type ApprovalPolicy, ApprovalService } from '../agent/approvals';
+import { type LoopResult, runAgentLoop } from '../agent/loop';
+import type { ModelClient } from '../agent/modelClient';
 import { askUserViaQuickPick, BUILTIN_TOOLS } from '../agent/tools/builtin';
-import { ToolContext } from '../agent/tools/types';
-import { buildStagePrompt } from '../speckit/promptBuilder';
-import { locateSpecKit } from '../speckit/locator';
-import { provisionSpecKit } from '../speckit/provision';
-import { Registry } from '../state/registry';
-import { newRunId, RunStore } from '../state/runStore';
-import { GateResult, RunEvent, StageId } from '../types';
-import { toErrorMessage } from '../util/errors';
-import { Logger } from '../util/logger';
+import type { ToolContext } from '../agent/tools/types';
 import { stageAndCommit } from '../git/gitCli';
+import { locateSpecKit } from '../speckit/locator';
+import { buildStagePrompt } from '../speckit/promptBuilder';
+import { provisionSpecKit } from '../speckit/provision';
+import type { Registry } from '../state/registry';
+import { newRunId, type RunStore } from '../state/runStore';
+import type { GateResult, RunEvent, StageId } from '../types';
+import { toErrorMessage } from '../util/errors';
+import type { Logger } from '../util/logger';
+import { recoverMisplacedSpecArtifacts } from './artifacts';
 import { STAGE_DEFINITIONS } from './definitions';
 import { validateArtifacts } from './gates';
 import { fileHash } from './parsers';
-import { recoverMisplacedSpecArtifacts } from './artifacts';
 
 export interface StageEngineConfig {
   autoCommit: 'off' | 'stage' | 'task';

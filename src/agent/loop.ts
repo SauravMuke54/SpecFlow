@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
-import { RunEvent } from '../types';
+import type { RunEvent } from '../types';
 import { toErrorMessage } from '../util/errors';
-import { Logger } from '../util/logger';
-import { AgentTool, ToolContext } from './tools/types';
+import type { Logger } from '../util/logger';
+import type { AgentTool, ToolContext } from './tools/types';
 
 export interface LoopOptions {
   model: vscode.LanguageModelChat;

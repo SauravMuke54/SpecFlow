@@ -16,7 +16,8 @@ export class Logger {
   }
 
   error(message: string, error?: unknown): void {
-    const detail = error instanceof Error ? `${error.message}${error.stack ? `\n${error.stack}` : ''}` : error ? String(error) : '';
+    const detail =
+      error instanceof Error ? `${error.message}${error.stack ? `\n${error.stack}` : ''}` : error ? String(error) : '';
     this.channel.appendLine(`[${new Date().toISOString()}] ERROR ${message}${detail ? `\n${detail}` : ''}`);
   }
 

@@ -1,4 +1,4 @@
-import { FeatureRecord, StageId } from '../types';
+import type { FeatureRecord, StageId } from '../types';
 
 /** Stages SpecFlow advances through automatically. Optional stages are run explicitly. */
 export const REQUIRED_STAGES: StageId[] = ['specify', 'plan', 'tasks', 'implement', 'converge'];

@@ -1,15 +1,9 @@
-import * as vscode from 'vscode';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
-import { StageEngine } from '../stages/engine';
-import { isSensitivePath, relativeTo, resolveInside } from '../agent/sandbox';
-import { findDiscrepancies, ReconcileReport } from './reconcile';
-import { STAGE_DEFINITIONS } from '../stages/definitions';
-import type { ArtifactPreview, FeatureChangesPayload } from '../ui/messages';
-import { collectFeatureChanges } from '../git/changes';
-import { nextRequiredStage } from '../stages/flow';
-import { validateArtifacts } from '../stages/gates';
+import * as vscode from 'vscode';
 import { ModelClient } from '../agent/modelClient';
+import { isSensitivePath, relativeTo, resolveInside } from '../agent/sandbox';
+import { collectFeatureChanges } from '../git/changes';
 import {
   attachWorktree,
   branchExists,
@@ -28,11 +22,17 @@ import {
 } from '../git/gitCli';
 import { preflightCreate } from '../git/preflight';
 import { provisionSpecKit } from '../speckit/provision';
+import { STAGE_DEFINITIONS } from '../stages/definitions';
+import { StageEngine } from '../stages/engine';
+import { nextRequiredStage } from '../stages/flow';
+import { validateArtifacts } from '../stages/gates';
 import { Registry } from '../state/registry';
 import { RunStore } from '../state/runStore';
-import { FeatureCreateInput, FeatureRecord, RunEvent, StageId } from '../types';
+import type { FeatureCreateInput, FeatureRecord, RunEvent, StageId } from '../types';
+import type { ArtifactPreview, FeatureChangesPayload } from '../ui/messages';
 import { KeyedMutex } from '../util/lock';
-import { Logger } from '../util/logger';
+import type { Logger } from '../util/logger';
+import { findDiscrepancies, type ReconcileReport } from './reconcile';
 
 export interface CreateFeatureInput {
   projectRoot: string;
@@ -276,9 +276,9 @@ export class SpecFlowService {
     for (const worktree of report.orphans) {
       let entries: string[];
       try {
-        entries = await fs.readdir(path.join(worktree.path, 'specs'), { withFileTypes: true }).then((items) =>
-          items.filter((item) => item.isDirectory()).map((item) => item.name),
-        );
+        entries = await fs
+          .readdir(path.join(worktree.path, 'specs'), { withFileTypes: true })
+          .then((items) => items.filter((item) => item.isDirectory()).map((item) => item.name));
       } catch {
         continue;
       }
@@ -440,14 +440,18 @@ export class SpecFlowService {
         void vscode.window.showInformationMessage('All required stages are approved.');
         return;
       }
-      if (!Object.prototype.hasOwnProperty.call(STAGE_DEFINITIONS, stage)) {
+      if (!Object.hasOwn(STAGE_DEFINITIONS, stage)) {
         throw new Error(`Unknown stage: ${String(stage)}`);
       }
       const source = new vscode.CancellationTokenSource();
       this.activeRuns.set(featureId, source);
       try {
         await vscode.window.withProgress(
-          { location: vscode.ProgressLocation.Notification, title: `SpecFlow: ${STAGE_DEFINITIONS[stage].label}`, cancellable: true },
+          {
+            location: vscode.ProgressLocation.Notification,
+            title: `SpecFlow: ${STAGE_DEFINITIONS[stage].label}`,
+            cancellable: true,
+          },
           async (_progress, token) => {
             const link = new vscode.CancellationTokenSource();
             const subscriptions = [

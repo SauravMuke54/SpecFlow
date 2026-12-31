@@ -1,9 +1,9 @@
 import * as vscode from 'vscode';
-import { SpecFlowService } from '../orchestrator/service';
+import type { SpecFlowService } from '../orchestrator/service';
 import { STAGE_DEFINITIONS } from '../stages/definitions';
 import { failedStage, nextRequiredStage, reviewStage, runningStage } from '../stages/flow';
-import { FeatureRecord } from '../types';
-import { FEATURE_GROUP_LABELS, FEATURE_GROUP_ORDER, featureGroup, FeatureGroup } from './featureView';
+import type { FeatureRecord } from '../types';
+import { FEATURE_GROUP_LABELS, FEATURE_GROUP_ORDER, type FeatureGroup, featureGroup } from './featureView';
 
 const GROUP_ICONS: Record<FeatureGroup, string> = {
   Running: 'sync~spin',
@@ -34,9 +34,7 @@ export class FeatureTreeItem extends vscode.TreeItem {
       this.description = `${stageHint} · ${feature.branch}`;
       this.tooltip = `${feature.title}\n${feature.worktreePath}`;
       this.contextValue = 'feature';
-      this.iconPath = new vscode.ThemeIcon(
-        feature.worktreeMissing ? 'warning' : GROUP_ICONS[group],
-      );
+      this.iconPath = new vscode.ThemeIcon(feature.worktreeMissing ? 'warning' : GROUP_ICONS[group]);
       this.command = { command: 'specflow.openFeature', title: 'Open Feature', arguments: [feature.id] };
     } else {
       this.contextValue = 'group';

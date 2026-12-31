@@ -1,4 +1,4 @@
-import { FeatureRecord, RunEvent, StageId, StageStatus } from '../types';
+import type { FeatureRecord, RunEvent, StageId, StageStatus } from '../types';
 
 export interface StageArtifactView {
   /** Path relative to the worktree root. */

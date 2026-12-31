@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { RunEvent } from '../types';
+import type { RunEvent } from '../types';
 import { featureRunsDir, runDir } from './paths';
 
 export class RunStore {

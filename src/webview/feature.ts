@@ -1,9 +1,9 @@
-import { marked } from 'marked';
 import DOMPurify from 'dompurify';
-import { FeatureRecord, RunEvent, StageId, STAGE_IDS } from '../types';
+import { marked } from 'marked';
 import { STAGE_DEFINITIONS } from '../stages/definitions';
 import { failedStage, nextRequiredStage, reviewStage, runningStage } from '../stages/flow';
-import { FEATURE_GROUP_LABELS, featureGroup, FeatureGroup } from '../ui/featureView';
+import { type FeatureRecord, type RunEvent, STAGE_IDS, type StageId } from '../types';
+import { FEATURE_GROUP_LABELS, type FeatureGroup, featureGroup } from '../ui/featureView';
 import type {
   ArtifactPreview,
   FeatureChangesPayload,
@@ -21,7 +21,7 @@ import {
   showToast,
   statusLabel,
   statusTone,
-  Tone,
+  type Tone,
   truncate,
 } from './shared';
 
@@ -220,9 +220,7 @@ function renderLogItems(events: RunEvent[]): LogEntry[] {
             'stage_awaiting_review',
             ICONS.eye,
             escapeHtml(
-              event.artifacts.length > 0
-                ? `Ready for review · ${event.artifacts.join(', ')}`
-                : 'Ready for review',
+              event.artifacts.length > 0 ? `Ready for review · ${event.artifacts.join(', ')}` : 'Ready for review',
             ),
           ),
         );
@@ -236,7 +234,9 @@ function renderLogItems(events: RunEvent[]): LogEntry[] {
         entries.push(logRow('error', ICONS.alert, escapeHtml(event.message)));
         break;
       case 'stage_cancelled':
-        entries.push(logRow('stage_cancelled', ICONS.stop, `Cancelled <strong>${escapeHtml(stageLabel(event.stage))}</strong>`));
+        entries.push(
+          logRow('stage_cancelled', ICONS.stop, `Cancelled <strong>${escapeHtml(stageLabel(event.stage))}</strong>`),
+        );
         break;
     }
   }
@@ -525,7 +525,9 @@ function renderChanges(): void {
             <span class="working-path mono" title="${escapeHtml(file.path)}">${escapeHtml(file.path)}</span>
           </li>`,
         )
-        .join('')}</ul>${data.working.some((file) => file.status === '?') ? '<div class="changes-note">Untracked files are listed here but not included in the diff.</div>' : ''}`
+        .join(
+          '',
+        )}</ul>${data.working.some((file) => file.status === '?') ? '<div class="changes-note">Untracked files are listed here but not included in the diff.</div>' : ''}`
     : '<div class="changes-empty">Working tree is clean.</div>';
 
   const diffHtml = data.diff.trim()
@@ -626,7 +628,8 @@ function render(): void {
   const groupTone = GROUP_TONE[group];
   const running = runningStage(feature);
   const review = reviewStage(feature);
-  const canRequestChanges = Boolean(review) || STAGE_IDS.some((id) => feature.stages[id].status === 'changes_requested');
+  const canRequestChanges =
+    Boolean(review) || STAGE_IDS.some((id) => feature.stages[id].status === 'changes_requested');
   const hasArtifact = stages.some((stage) => stage.artifacts.some((artifact) => artifact.exists));
   const missing = Boolean(feature.worktreeMissing);
 
@@ -644,16 +647,28 @@ function render(): void {
 
   const secondary: string[] = [];
   if (canRequestChanges) {
-    secondary.push(`<button class="btn btn-secondary" data-feature-action="requestChanges"${running ? ' disabled' : ''}>${ICONS.edit}<span>Request changes</span></button>`);
+    secondary.push(
+      `<button class="btn btn-secondary" data-feature-action="requestChanges"${running ? ' disabled' : ''}>${ICONS.edit}<span>Request changes</span></button>`,
+    );
   }
   if (running) {
-    secondary.push(`<button class="btn btn-secondary btn-danger" data-feature-action="cancel">${ICONS.stop}<span>Cancel run</span></button>`);
+    secondary.push(
+      `<button class="btn btn-secondary btn-danger" data-feature-action="cancel">${ICONS.stop}<span>Cancel run</span></button>`,
+    );
   } else {
-    secondary.push(`<button class="btn btn-secondary" data-feature-action="rerun"${missing || feature.status === 'archived' ? ' disabled' : ''}>${ICONS.refresh}<span>Re-run stage…</span></button>`);
+    secondary.push(
+      `<button class="btn btn-secondary" data-feature-action="rerun"${missing || feature.status === 'archived' ? ' disabled' : ''}>${ICONS.refresh}<span>Re-run stage…</span></button>`,
+    );
   }
-  secondary.push(`<button class="btn btn-secondary" data-feature-action="openArtifact"${hasArtifact || review ? '' : ' disabled'}>${ICONS.file}<span>Preview artifact</span></button>`);
-  secondary.push(`<button class="btn btn-secondary" data-feature-action="showChanges"${missing ? ' disabled' : ''}>${ICONS.history}<span>View changes</span></button>`);
-  secondary.push(`<button class="btn btn-secondary" data-feature-action="openWorktree"${missing ? ' disabled' : ''}>${ICONS.external}<span>Open worktree</span></button>`);
+  secondary.push(
+    `<button class="btn btn-secondary" data-feature-action="openArtifact"${hasArtifact || review ? '' : ' disabled'}>${ICONS.file}<span>Preview artifact</span></button>`,
+  );
+  secondary.push(
+    `<button class="btn btn-secondary" data-feature-action="showChanges"${missing ? ' disabled' : ''}>${ICONS.history}<span>View changes</span></button>`,
+  );
+  secondary.push(
+    `<button class="btn btn-secondary" data-feature-action="openWorktree"${missing ? ' disabled' : ''}>${ICONS.external}<span>Open worktree</span></button>`,
+  );
 
   const iconActions = [
     `<button class="icon-btn" data-feature-action="showRunLog" title="Open raw run log" aria-label="Open raw run log">${ICONS.terminal}</button>`,
@@ -727,7 +742,7 @@ function handleClick(event: MouseEvent): void {
     return;
   }
 
-  if (changesHost && changesHost.contains(target)) {
+  if (changesHost?.contains(target)) {
     if (target === changesHost || target.closest('[data-changes-close]')) {
       closeChanges();
       return;
@@ -747,7 +762,7 @@ function handleClick(event: MouseEvent): void {
     return;
   }
 
-  if (previewHost && previewHost.contains(target)) {
+  if (previewHost?.contains(target)) {
     if (target === previewHost || target.closest('[data-preview-close]')) {
       closePreview();
       return;

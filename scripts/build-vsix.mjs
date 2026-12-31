@@ -9,7 +9,7 @@
  * extension host code and the webview assets before packaging.
  */
 import { spawn } from 'node:child_process';
-import { readFile, mkdir, stat } from 'node:fs/promises';
+import { mkdir, readFile, stat } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,10 +25,6 @@ function parseOut(argv) {
   }
   const inline = argv.find((arg) => arg.startsWith('--out='));
   return inline ? inline.slice('--out='.length) : undefined;
-}
-
-function npmCommand() {
-  return process.platform === 'win32' ? 'npm.cmd' : 'npm';
 }
 
 function run(command, args, options = {}) {
@@ -77,13 +73,7 @@ const repositoryArgs = hasRepository ? [] : ['--allow-missing-repository', '--no
 
 console.log(`SpecFlow: packaging ${pkg.name}@${pkg.version} → ${outPath}`);
 try {
-  await run(process.execPath, [
-    vsceEntry,
-    'package',
-    ...repositoryArgs,
-    '--out',
-    outPath,
-  ]);
+  await run(process.execPath, [vsceEntry, 'package', ...repositoryArgs, '--out', outPath]);
 } catch (error) {
   console.error(`SpecFlow: VSIX build failed: ${error instanceof Error ? error.message : String(error)}`);
   process.exit(1);

@@ -1,7 +1,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { WorktreeInfo } from '../git/gitCli';
-import { FeatureRecord } from '../types';
+import type { WorktreeInfo } from '../git/gitCli';
+import type { FeatureRecord } from '../types';
 
 export interface ReconcileReport {
   missing: FeatureRecord[];
@@ -48,7 +48,10 @@ export async function findDiscrepancies(
     if (feature.status === 'archived') {
       continue;
     }
-    if (!canonicalWorktrees.has(canonicalFeatures.get(feature.id) ?? feature.worktreePath) || !(await exists(feature.worktreePath))) {
+    if (
+      !canonicalWorktrees.has(canonicalFeatures.get(feature.id) ?? feature.worktreePath) ||
+      !(await exists(feature.worktreePath))
+    ) {
       missing.push(feature);
     }
   }
