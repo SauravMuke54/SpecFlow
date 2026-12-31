@@ -6,7 +6,7 @@ SpecFlow turns a requirement into a reviewed specification, plan, task list, and
 
 > **Status:** 0.1.0 public preview. The Specify → Plan → Tasks flow is the most exercised path; see [Known limitations](#known-limitations) and the [roadmap](docs/ROADMAP.md).
 
-Created by [Saurav Muke](https://github.com/SauravMuke54).
+Created by [Saurav Muke](https://github.com/SauravMuke54) · [LinkedIn](https://www.linkedin.com/in/saurav-muke-0613b1182/).
 
 ## Screenshots
 
@@ -265,7 +265,7 @@ Contributions are welcome! Read [CONTRIBUTING.md](CONTRIBUTING.md) for developme
 
 ## Author
 
-SpecFlow is created and maintained by [Saurav Muke](https://github.com/SauravMuke54).
+SpecFlow is created and maintained by [Saurav Muke](https://github.com/SauravMuke54). Connect on [LinkedIn](https://www.linkedin.com/in/saurav-muke-0613b1182/).
 
 ## License and naming
 

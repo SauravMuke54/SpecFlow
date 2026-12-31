@@ -1,6 +1,6 @@
 # Contributing to SpecFlow
 
-Thanks for taking the time to help! Bug reports, documentation fixes, design feedback, and pull requests are all welcome. SpecFlow is created and maintained by [Saurav Muke](https://github.com/SauravMuke54).
+Thanks for taking the time to help! Bug reports, documentation fixes, design feedback, and pull requests are all welcome. SpecFlow is created and maintained by [Saurav Muke](https://github.com/SauravMuke54) ([LinkedIn](https://www.linkedin.com/in/saurav-muke-0613b1182/)).
 
 By participating you agree to follow the [Code of Conduct](./CODE_OF_CONDUCT.md). For security issues, do **not** open a public issue — follow [SECURITY.md](./SECURITY.md).
 
