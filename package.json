@@ -378,11 +378,11 @@
     "site:serve": "node scripts/serve-site.mjs"
   },
   "devDependencies": {
-    "@types/node": "^22.10.0",
+    "@types/node": "^26.6.12",
     "@types/vscode": "^1.100.0",
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
-    "typescript": "^5.7.0"
+    "typescript": "^7.1.2"
   },
   "dependencies": {
     "dompurify": "^3.5.2",
