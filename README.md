@@ -6,6 +6,8 @@ SpecFlow turns a requirement into a reviewed specification, plan, task list, and
 
 > **Status:** 0.1.0 public preview. The Specify → Plan → Tasks flow is the most exercised path; see [Known limitations](#known-limitations) and the [roadmap](docs/ROADMAP.md).
 
+Created by [Saurav Muke](https://sauravmuke.onrender.com/).
+
 ## Screenshots
 
 <p align="center">
@@ -261,9 +263,13 @@ Contributions are welcome! Read [CONTRIBUTING.md](CONTRIBUTING.md) for developme
 - [Changelog](CHANGELOG.md) — release notes
 - [Security policy](SECURITY.md) — threat model and private reporting
 
+## Author
+
+SpecFlow is created and maintained by [Saurav Muke](https://sauravmuke.onrender.com/).
+
 ## License and naming
 
-SpecFlow is released under the [MIT License](LICENSE).
+SpecFlow is released under the [MIT License](LICENSE). © 2026 [Saurav Muke](https://sauravmuke.onrender.com/).
 
 This project is an independent community extension. It is **not affiliated with or endorsed by** GitHub Spec Kit, GitHub Copilot, or the maintainers of the .NET SpecFlow BDD framework (now Reqnroll), which is an unrelated project that shares this name.
 # SpecFlow

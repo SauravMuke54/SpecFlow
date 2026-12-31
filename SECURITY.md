@@ -15,7 +15,7 @@ Only the latest released version receives security fixes.
 
 Please **do not open a public issue** for security problems.
 
-Use the repository's **GitHub private vulnerability reporting** (the **Security** tab → **Report a vulnerability**) so the report stays private until a fix is released. If private reporting is not enabled on the repository, contact a maintainer directly.
+Use the repository's **GitHub private vulnerability reporting** (the **Security** tab → **Report a vulnerability**) so the report stays private until a fix is released. If private reporting is not enabled on the repository, contact the project author, [Saurav Muke](https://sauravmuke.onrender.com/), directly.
 
 Helpful reports include:
 

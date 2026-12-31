@@ -4,7 +4,10 @@
   "description": "Run the spec-kit workflow as review-gated stages in VS Code — one git worktree per requirement, powered by GitHub Copilot models.",
   "version": "0.1.0",
   "publisher": "specflow-dev",
-  "author": "SpecFlow contributors",
+  "author": {
+    "name": "Saurav Muke",
+    "url": "https://sauravmuke.onrender.com/"
+  },
   "license": "MIT",
   "engines": {
     "vscode": "^1.100.0"
