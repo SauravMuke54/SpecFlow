@@ -1,6 +1,7 @@
 .vscode/**
 .vscode-test/**
 .github/**
+site/**
 node_modules/**
 src/**
 out/**

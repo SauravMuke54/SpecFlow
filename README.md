@@ -240,6 +240,19 @@ Output from setup and diagnostics is in the **SpecFlow** and **SpecFlow Init** o
 - **Change history bounds.** History shows up to 100 commits and caps diffs at roughly 120k characters; binary files are reported by git without content, and untracked files are listed under Uncommitted but not included in the diff.
 - **Archiving is not deletion.** Archived requirements remain in the registry and their worktrees stay on disk until you delete them.
 
+## Website
+
+The project website lives in [`site/`](site/) — a framework-free static site (no build step) with an interactive stage explorer, screenshot gallery with lightbox, dark/light theme toggle, and copy-ready install commands. Screenshots used by the site are copies of [`docs/screenshots/`](docs/screenshots/).
+
+Preview it locally:
+
+```bash
+npm run site:serve
+# http://127.0.0.1:4173
+```
+
+Deployment is automated by [`.github/workflows/pages.yml`](.github/workflows/pages.yml), which publishes `site/` to GitHub Pages on every push to `main` that changes the site (or manually via **workflow_dispatch**). To turn it on for a repository, open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**.
+
 ## Contributing
 
 Contributions are welcome! Read [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, project layout, design rules, and the pull-request checklist. By participating you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md). For security issues, follow [SECURITY.md](SECURITY.md).

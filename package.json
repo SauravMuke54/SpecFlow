@@ -374,7 +374,8 @@
     "watch": "node esbuild.mjs --watch",
     "vsix": "node scripts/build-vsix.mjs",
     "test": "npm run check && npm run test:smoke",
-    "test:smoke": "npm run compile && node --test test/*.test.js"
+    "test:smoke": "npm run compile && node --test test/*.test.js",
+    "site:serve": "node scripts/serve-site.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

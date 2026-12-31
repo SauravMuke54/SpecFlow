@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SpecFlow — Spec-driven development with review gates for VS Code</title>
+    <meta
+      name="description"
+      content="SpecFlow runs the GitHub Spec Kit workflow as review-gated stages inside VS Code, with one git worktree per requirement and GitHub Copilot models."
+    />
+    <meta name="theme-color" content="#070a14" />
+    <meta property="og:title" content="SpecFlow — Spec-driven development, with review gates" />
+    <meta
+      property="og:description"
+      content="Turn requirements into reviewed specs, plans, tasks, and code inside VS Code. One worktree per requirement. Powered by GitHub Copilot."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem('specflow-theme');
+          const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+          document.documentElement.dataset.theme = saved || (prefersLight ? 'light' : 'dark');
+        } catch (_) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header" data-header>
+      <div class="container nav-wrap">
+        <a class="brand" href="#top" aria-label="SpecFlow home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 5h7a3 3 0 0 1 3 3v11a2.5 2.5 0 0 0 2.5-2.5V8" />
+              <path d="M4 5v11a3 3 0 0 0 3 3h10" />
+              <path d="M9 9h4M9 13h4" />
+              <circle cx="20" cy="6" r="2" />
+            </svg>
+          </span>
+          <span>SpecFlow</span>
+          <span class="version-pill">0.1.0 preview</span>
+        </a>
+
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-nav-toggle>
+          <span class="sr-only">Toggle navigation</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+
+        <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+          <a href="#features">Features</a>
+          <a href="#workflow">Workflow</a>
+          <a href="#gallery">Preview</a>
+          <a href="#changes">Changes</a>
+          <a href="#install">Install</a>
+          <a href="#faq">FAQ</a>
+          <button class="theme-toggle" type="button" aria-label="Switch to light theme" title="Toggle theme" data-theme-toggle>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.2" />
+              <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" />
+            </svg>
+          </button>
+          <a class="nav-cta" href="#install">Get started</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="hero-bg" aria-hidden="true">
+          <div class="grid-overlay"></div>
+          <div class="orb orb-1"></div>
+          <div class="orb orb-2"></div>
+          <div class="orb orb-3"></div>
+        </div>
+
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow reveal">
+              <span class="eyebrow-dot"></span>
+              Built for GitHub Spec Kit · VS Code · GitHub Copilot
+            </div>
+            <h1 class="reveal">
+              Spec-driven development,
+              <span class="headline-accent">with review gates.</span>
+            </h1>
+            <p class="hero-lede reveal">
+              SpecFlow turns a requirement into a reviewed specification, plan, task list, and implementation inside
+              VS Code. One git worktree per requirement. Every stage waits for your approval. Powered by the Copilot
+              models already in your editor.
+            </p>
+            <div class="hero-actions reveal">
+              <a class="btn btn-primary" href="#install">
+                Install the VSIX
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </a>
+              <a class="btn btn-ghost" href="#workflow">
+                See how it works
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 5v14M6 13l6 6 6-6" />
+                </svg>
+              </a>
+            </div>
+            <dl class="hero-stats reveal">
+              <div>
+                <dt>1</dt>
+                <dd>worktree per requirement</dd>
+              </div>
+              <div>
+                <dt>9</dt>
+                <dd>spec-kit stages</dd>
+              </div>
+              <div>
+                <dt>0</dt>
+                <dd>telemetry or backend</dd>
+              </div>
+              <div>
+                <dt>100%</dt>
+                <dd>local-first state</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="hero-visual reveal" aria-hidden="true">
+            <div class="window hero-window">
+              <div class="window-top">
+                <span class="window-dots"><i></i><i></i><i></i></span>
+                <span class="window-title">SpecFlow · Overview</span>
+                <span class="window-pill">GitHub Copilot</span>
+              </div>
+              <div class="window-body hero-mock">
+                <div class="mock-side">
+                  <div class="mock-repo">
+                    <span class="repo-dot"></span>
+                    <span>Expense Tracker</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </div>
+                  <div class="mock-new">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                    New Requirement
+                  </div>
+
+                  <div class="mock-card is-active">
+                    <div class="mock-card-top">
+                      <span class="mono">#004</span>
+                      <span class="mini-pill amber">In review</span>
+                    </div>
+                    <strong>Change background color</strong>
+                    <div class="mock-pipeline" aria-hidden="true">
+                      <i class="done"></i><i class="done"></i><i class="active"></i><i></i><i></i>
+                    </div>
+                    <div class="mock-card-foot"><span>Specify ready for review</span><span>just now</span></div>
+                    <div class="mock-actions">
+                      <span class="mock-btn">Review</span>
+                      <span class="mock-icon">▣</span>
+                      <span class="mock-icon">◷</span>
+                      <span class="mock-icon danger">⌫</span>
+                    </div>
+                  </div>
+
+                  <div class="mock-card">
+                    <div class="mock-card-top">
+                      <span class="mono">#003</span>
+                      <span class="mini-pill green">Done</span>
+                    </div>
+                    <strong>Remove multi-currency</strong>
+                    <div class="mock-pipeline" aria-hidden="true">
+                      <i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i>
+                    </div>
+                    <div class="mock-card-foot"><span>All required stages approved</span><span>2h ago</span></div>
+                  </div>
+                </div>
+
+                <div class="mock-panel">
+                  <div class="mock-panel-head">
+                    <span class="mock-eyebrow">Feature 004 · In review</span>
+                    <h3>Change background color</h3>
+                    <div class="mock-tags">
+                      <span>004-change-background-color</span>
+                      <span>from main</span>
+                      <span>✦ GPT-4o mini</span>
+                    </div>
+                  </div>
+
+                  <div class="mock-stages">
+                    <div class="mock-stage done">
+                      <span class="mock-node">✓</span>
+                      <div><strong>Specify</strong><small>spec.md · approved</small></div>
+                    </div>
+                    <div class="mock-stage current">
+                      <span class="mock-node">2</span>
+                      <div><strong>Plan</strong><small>Awaiting your review</small></div>
+                      <span class="mini-pill amber">Review</span>
+                    </div>
+                    <div class="mock-stage">
+                      <span class="mock-node">3</span>
+                      <div><strong>Tasks</strong><small>Waits for plan approval</small></div>
+                    </div>
+                  </div>
+
+                  <div class="mock-artifact">
+                    <div class="mock-artifact-head">
+                      <span>spec.md</span>
+                      <span class="mock-tabs"><b>Preview</b><i>Source</i></span>
+                    </div>
+                    <div class="mock-lines">
+                      <i style="width: 58%"></i>
+                      <i style="width: 90%"></i>
+                      <i style="width: 78%"></i>
+                      <i style="width: 64%"></i>
+                      <i style="width: 40%"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="float-chip chip-1"><span class="chip-dot"></span> Worktree ready</div>
+            <div class="float-chip chip-2"><span class="chip-check">✓</span> Review gate</div>
+            <div class="float-chip chip-3"><span class="mono">vscode.lm</span> · Copilot</div>
+          </div>
+        </div>
+
+        <div class="container trust-strip reveal">
+          <span class="trust-label">Works with the tools you already use</span>
+          <div class="trust-items">
+            <span>GitHub Spec Kit</span>
+            <span>VS Code</span>
+            <span>GitHub Copilot</span>
+            <span>Git worktrees</span>
+            <span>Markdown</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="features">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="kicker">Why SpecFlow</span>
+            <h2>Everything between the idea <span class="serif-accent">and the merge.</span></h2>
+            <p>
+              SpecFlow sits in your VS Code activity bar and keeps the spec-kit loop honest: parallel worktrees,
+              visible artifacts, review gates, and a clean audit trail for every requirement.
+            </p>
+          </div>
+
+          <div class="bento">
+            <article class="card card-wide reveal">
+              <div class="card-icon violet">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 6h16M4 12h16M4 18h10" />
+                  <circle cx="18" cy="18" r="3" />
+                  <path d="M18 16.6V18l1 .7" />
+                </svg>
+              </div>
+              <h3>Review gates between every stage</h3>
+              <p>
+                Specify, Plan, Tasks, Implement, and Converge stop for review. Approve and continue, request changes,
+                re-run, or cancel — the model never moves on silently.
+              </p>
+              <div class="mini-gates" aria-hidden="true">
+                <span class="gate done"><b>✓</b> Specify</span>
+                <i></i>
+                <span class="gate active"><b>●</b> Plan</span>
+                <i></i>
+                <span class="gate"><b>3</b> Tasks</span>
+                <i></i>
+                <span class="gate"><b>4</b> Implement</span>
+              </div>
+            </article>
+
+            <article class="card reveal">
+              <div class="card-icon cyan">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="6" cy="5" r="2.2" /><circle cx="6" cy="19" r="2.2" /><circle cx="18" cy="9" r="2.2" />
+                  <path d="M6 7.2v9.6M18 11.2v.8a4 4 0 0 1-4 4H6" />
+                </svg>
+              </div>
+              <h3>One worktree per requirement</h3>
+              <p>
+                Work on several requirements in parallel without switching branches in your checkout. Each gets its own
+                branch and fixed <span class="mono">specs/NNN-slug</span> directory outside the repo.
+              </p>
+            </article>
+
+            <article class="card reveal">
+              <div class="card-icon mint">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                  <path d="M9 13l2.2 2.2L15.5 11" />
+                </svg>
+              </div>
+              <h3>Project switcher in the dashboard</h3>
+              <p>
+                Point SpecFlow at any git repository on disk — no workspace folder required. Overview and the Features
+                tree show only the selected project's requirements.
+              </p>
+            </article>
+
+            <article class="card card-wide reveal">
+              <div class="card-icon amber">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
+                  <path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" />
+                </svg>
+              </div>
+              <h3>Your installed spec-kit prompts, your Copilot models</h3>
+              <p>
+                SpecFlow loads the <span class="mono">speckit-*</span> prompts and skills installed in your project and
+                runs them through VS Code's <span class="mono">vscode.lm</span> API. Pick a default model, a model per
+                requirement, or per-stage overrides.
+              </p>
+              <div class="code-pill" aria-hidden="true">
+                <span class="c-muted">const</span> model = <span class="c-blue">vscode</span>.lm.<span class="c-green">selectChatModels</span>()…
+              </div>
+            </article>
+
+            <article class="card reveal">
+              <div class="card-icon rose">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 3h8l4 4v14H6z" />
+                  <path d="M14 3v4h4M9 12h6M9 16h4" />
+                </svg>
+              </div>
+              <h3>Artifacts stay in the extension</h3>
+              <p>
+                Preview <span class="mono">spec.md</span>, <span class="mono">plan.md</span>, and
+                <span class="mono">tasks.md</span> in a sanitized overlay with Preview / Source tabs and clickable links
+                between artifacts.
+              </p>
+            </article>
+
+            <article class="card reveal">
+              <div class="card-icon violet">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 12a8 8 0 1 0 2.3-5.6" />
+                  <path d="M4 4v3.5h3.5" />
+                  <path d="M12 8v4l2.8 1.7" />
+                </svg>
+              </div>
+              <h3>Change history &amp; diffs</h3>
+              <p>
+                See commits since the feature's base, uncommitted files, and a colorized diff. Click any commit to
+                inspect its patch, or refresh after a run.
+              </p>
+            </article>
+
+            <article class="card reveal">
+              <div class="card-icon cyan">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 7h16M9 7V4.5h6V7M6.5 7l.9 12.5h9.2L17.5 7M10 11v5M14 11v5" />
+                </svg>
+              </div>
+              <h3>Delete requirement + worktree</h3>
+              <p>
+                One confirmed action removes the worktree, deletes the branch when it's safe, clears its workspace
+                folder, registry entry, and run logs. Blocked while a stage is running.
+              </p>
+            </article>
+
+            <article class="card reveal">
+              <div class="card-icon mint">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2.5l8.5 4.6L12 11.7 3.5 7.1z" />
+                  <path d="M3.5 12L12 16.6l8.5-4.6M3.5 16.9L12 21.5l8.5-4.6" />
+                </svg>
+              </div>
+              <h3>Built-in Spec Kit setup</h3>
+              <p>
+                Detects git, workspace trust, the <span class="mono">specify</span> CLI, and Copilot models. Offers to
+                install the CLI with <span class="mono">uv</span> and runs <span class="mono">specify init</span> with
+                live output.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="workflow">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="kicker">The workflow</span>
+            <h2>Nine spec-kit stages. <span class="serif-accent">Five required gates.</span></h2>
+            <p>
+              Required stages form the default flow. Optional stages are available any time. Re-running an earlier
+              approved stage marks later stages stale so you can review the impact.
+            </p>
+          </div>
+
+          <div class="workflow-shell reveal">
+            <div class="workflow-rail" role="tablist" aria-label="Spec Kit stages" data-stage-tabs>
+              <button class="stage-tab" id="tab-constitution" role="tab" aria-selected="false" aria-controls="panel-constitution" tabindex="-1" data-stage="constitution">
+                <span class="stage-num">01</span>
+                <span class="stage-tab-main"><strong>Constitution</strong><small>Optional</small></span>
+              </button>
+              <button class="stage-tab is-active" id="tab-specify" role="tab" aria-selected="true" aria-controls="panel-specify" tabindex="0" data-stage="specify">
+                <span class="stage-num">02</span>
+                <span class="stage-tab-main"><strong>Specify</strong><small>Required gate</small></span>
+              </button>
+              <button class="stage-tab" id="tab-clarify" role="tab" aria-selected="false" aria-controls="panel-clarify" tabindex="-1" data-stage="clarify">
+                <span class="stage-num">03</span>
+                <span class="stage-tab-main"><strong>Clarify</strong><small>Optional</small></span>
+              </button>
+              <button class="stage-tab" id="tab-plan" role="tab" aria-selected="false" aria-controls="panel-plan" tabindex="-1" data-stage="plan">
+                <span class="stage-num">04</span>
+                <span class="stage-tab-main"><strong>Plan</strong><small>Required gate</small></span>
+              </button>
+              <button class="stage-tab" id="tab-checklist" role="tab" aria-selected="false" aria-controls="panel-checklist" tabindex="-1" data-stage="checklist">
+                <span class="stage-num">05</span>
+                <span class="stage-tab-main"><strong>Checklist</strong><small>Optional</small></span>
+              </button>
+              <button class="stage-tab" id="tab-tasks" role="tab" aria-selected="false" aria-controls="panel-tasks" tabindex="-1" data-stage="tasks">
+                <span class="stage-num">06</span>
+                <span class="stage-tab-main"><strong>Tasks</strong><small>Required gate</small></span>
+              </button>
+              <button class="stage-tab" id="tab-analyze" role="tab" aria-selected="false" aria-controls="panel-analyze" tabindex="-1" data-stage="analyze">
+                <span class="stage-num">07</span>
+                <span class="stage-tab-main"><strong>Analyze</strong><small>Optional</small></span>
+              </button>
+              <button class="stage-tab" id="tab-implement" role="tab" aria-selected="false" aria-controls="panel-implement" tabindex="-1" data-stage="implement">
+                <span class="stage-num">08</span>
+                <span class="stage-tab-main"><strong>Implement</strong><small>Required gate</small></span>
+              </button>
+              <button class="stage-tab" id="tab-converge" role="tab" aria-selected="false" aria-controls="panel-converge" tabindex="-1" data-stage="converge">
+                <span class="stage-num">09</span>
+                <span class="stage-tab-main"><strong>Converge</strong><small>Required gate</small></span>
+              </button>
+            </div>
+
+            <div class="workflow-panels" data-stage-panels>
+              <article class="stage-panel" id="panel-constitution" role="tabpanel" aria-labelledby="tab-constitution" hidden data-panel="constitution">
+                <div class="stage-panel-top"><span class="tag optional">Optional</span><span class="stage-panel-num">Stage 01</span></div>
+                <h3>Constitution</h3>
+                <p>Set the project's guiding principles once. The constitution becomes shared context for every stage that follows.</p>
+                <div class="artifact-row"><span class="artifact-chip">.specify/memory/constitution.md</span></div>
+                <div class="stage-panel-foot"><span>No review gate</span><span>Run per project</span></div>
+              </article>
+
+              <article class="stage-panel is-active" id="panel-specify" role="tabpanel" aria-labelledby="tab-specify" data-panel="specify">
+                <div class="stage-panel-top"><span class="tag required">Required gate</span><span class="stage-panel-num">Stage 02</span></div>
+                <h3>Specify</h3>
+                <p>Turn a plain-language requirement into a testable specification with acceptance criteria. SpecFlow locks the output to the requirement's own <span class="mono">specs/NNN-slug</span> directory and validates the required artifacts before review.</p>
+                <div class="artifact-row">
+                  <span class="artifact-chip">spec.md</span>
+                  <span class="artifact-chip">checklists/requirements.md</span>
+                </div>
+                <div class="stage-panel-foot"><span>Review gate: approve or request changes</span><span>Auto-commits on success</span></div>
+              </article>
+
+              <article class="stage-panel" id="panel-clarify" role="tabpanel" aria-labelledby="tab-clarify" hidden data-panel="clarify">
+                <div class="stage-panel-top"><span class="tag optional">Optional</span><span class="stage-panel-num">Stage 03</span></div>
+                <h3>Clarify</h3>
+                <p>Resolve ambiguities and open questions in the spec. The model can ask you targeted questions via the <span class="mono">ask_user</span> tool and update the spec with your answers.</p>
+                <div class="artifact-row"><span class="artifact-chip">spec.md</span></div>
+                <div class="stage-panel-foot"><span>Run any time from the feature panel</span><span>Updates spec.md</span></div>
+              </article>
+
+              <article class="stage-panel" id="panel-plan" role="tabpanel" aria-labelledby="tab-plan" hidden data-panel="plan">
+                <div class="stage-panel-top"><span class="tag required">Required gate</span><span class="stage-panel-num">Stage 04</span></div>
+                <h3>Plan</h3>
+                <p>Produce the technical design: architecture, data model, research notes, and a quickstart. Shell commands receive <span class="mono">SPECIFY_FEATURE_DIRECTORY</span> so spec-kit scripts resolve templates correctly.</p>
+                <div class="artifact-row">
+                  <span class="artifact-chip">plan.md</span>
+                  <span class="artifact-chip">research.md</span>
+                  <span class="artifact-chip">data-model.md</span>
+                  <span class="artifact-chip">quickstart.md</span>
+                </div>
+                <div class="stage-panel-foot"><span>Review gate: approve or request changes</span><span>Auto-commits on success</span></div>
+              </article>
+
+              <article class="stage-panel" id="panel-checklist" role="tabpanel" aria-labelledby="tab-checklist" hidden data-panel="checklist">
+                <div class="stage-panel-top"><span class="tag optional">Optional</span><span class="stage-panel-num">Stage 05</span></div>
+                <h3>Checklist</h3>
+                <p>Generate focused quality checklists for the requirement, such as security, UX, or test readiness.</p>
+                <div class="artifact-row"><span class="artifact-chip">checklists/*.md</span></div>
+                <div class="stage-panel-foot"><span>Run any time from the feature panel</span><span>Artifacts appear as chips</span></div>
+              </article>
+
+              <article class="stage-panel" id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks" hidden data-panel="tasks">
+                <div class="stage-panel-top"><span class="tag required">Required gate</span><span class="stage-panel-num">Stage 06</span></div>
+                <h3>Tasks</h3>
+                <p>Break the plan into an ordered, executable task list. Task progress is parsed and tracked as implementation advances.</p>
+                <div class="artifact-row"><span class="artifact-chip">tasks.md</span></div>
+                <div class="stage-panel-foot"><span>Review gate: approve or request changes</span><span>Task progress parsed</span></div>
+              </article>
+
+              <article class="stage-panel" id="panel-analyze" role="tabpanel" aria-labelledby="tab-analyze" hidden data-panel="analyze">
+                <div class="stage-panel-top"><span class="tag optional">Optional</span><span class="stage-panel-num">Stage 07</span></div>
+                <h3>Analyze</h3>
+                <p>Cross-check the specification, plan, and tasks for gaps, contradictions, or missing coverage before implementation starts.</p>
+                <div class="artifact-row"><span class="artifact-chip">Cross-artifact review</span></div>
+                <div class="stage-panel-foot"><span>Run any time from the feature panel</span><span>No artifact gate</span></div>
+              </article>
+
+              <article class="stage-panel" id="panel-implement" role="tabpanel" aria-labelledby="tab-implement" hidden data-panel="implement">
+                <div class="stage-panel-top"><span class="tag required">Required gate</span><span class="stage-panel-num">Stage 08</span></div>
+                <h3>Implement</h3>
+                <p>Execute the tasks inside the requirement worktree. The model reads, patches, and updates task checkboxes; shell commands ask for your approval by default and stay inside the worktree.</p>
+                <div class="artifact-row">
+                  <span class="artifact-chip">tasks.md</span>
+                  <span class="artifact-chip">code changes</span>
+                </div>
+                <div class="stage-panel-foot"><span>Review gate: inspect changes before continuing</span><span>Auto-commits on success</span></div>
+              </article>
+
+              <article class="stage-panel" id="panel-converge" role="tabpanel" aria-labelledby="tab-converge" hidden data-panel="converge">
+                <div class="stage-panel-top"><span class="tag required">Required gate</span><span class="stage-panel-num">Stage 09</span></div>
+                <h3>Converge</h3>
+                <p>Close remaining gaps between the implementation and the spec, then review the final diff. Pushing, pull requests, and merging stay explicit manual steps.</p>
+                <div class="artifact-row"><span class="artifact-chip">tasks.md</span><span class="artifact-chip">View changes diff</span></div>
+                <div class="stage-panel-foot"><span>Review gate: approve or request changes</span><span>Final stage</span></div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="gallery">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="kicker">Inside the extension</span>
+            <h2>Built to feel at home <span class="serif-accent">in VS Code.</span></h2>
+            <p>Overview, feature panel, artifact preview, and setup all follow your VS Code theme. Click any screenshot to enlarge it.</p>
+          </div>
+
+          <div class="gallery reveal">
+            <figure class="shot shot-wide">
+              <button class="shot-btn" type="button" data-lightbox="assets/screenshots/markdown-preview.png" data-caption="In-extension Markdown preview with Preview / Source tabs and artifact links.">
+                <img src="assets/screenshots/markdown-preview.png" alt="SpecFlow Markdown preview of a spec.md artifact inside the feature panel" loading="lazy" />
+                <span class="shot-zoom">Enlarge</span>
+              </button>
+              <figcaption><b>Artifact preview.</b> Rendered Markdown, sanitized with DOMPurify, inside the feature panel.</figcaption>
+            </figure>
+
+            <figure class="shot shot-tall">
+              <button class="shot-btn" type="button" data-lightbox="assets/screenshots/feature-panel.png" data-caption="Feature panel: workflow gates, artifact chips, review actions, model picker, and live run activity.">
+                <img src="assets/screenshots/feature-panel.png" alt="SpecFlow feature panel showing workflow stages, artifact chips, and activity log" loading="lazy" />
+                <span class="shot-zoom">Enlarge</span>
+              </button>
+              <figcaption><b>Feature panel.</b> Stages, gates, artifacts, and activity for one requirement.</figcaption>
+            </figure>
+
+            <figure class="shot shot-tall">
+              <button class="shot-btn" type="button" data-lightbox="assets/screenshots/overview.png" data-caption="Overview dashboard: project switcher, requirement cards, review actions, and delete / change-history buttons.">
+                <img src="assets/screenshots/overview.png" alt="SpecFlow Overview sidebar with requirement cards grouped by status" loading="lazy" />
+                <span class="shot-zoom">Enlarge</span>
+              </button>
+              <figcaption><b>Overview.</b> Parallel requirements, grouped by status, with quick actions.</figcaption>
+            </figure>
+
+            <figure class="shot shot-tall">
+              <button class="shot-btn" type="button" data-lightbox="assets/screenshots/init-spec-kit.png" data-caption="Built-in Initialize Spec Kit flow for projects that are not set up yet.">
+                <img src="assets/screenshots/init-spec-kit.png" alt="SpecFlow Initialize Spec Kit banner in a project without Spec Kit initialized" loading="lazy" />
+                <span class="shot-zoom">Enlarge</span>
+              </button>
+              <figcaption><b>Setup built in.</b> Detect prerequisites, install the CLI with uv, and run specify init.</figcaption>
+            </figure>
+
+            <figure class="shot">
+              <div class="note-card">
+                <span class="note-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="8.5" />
+                    <path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" stroke="none" />
+                  </svg>
+                </span>
+                <h3>At home in your theme</h3>
+                <p>
+                  Surfaces, badges, and diffs use VS Code theme tokens, so SpecFlow looks right in Light, Dark, and High
+                  Contrast themes. Artifacts and changes open in the panel — not as extra editor tabs.
+                </p>
+                <a class="note-link" href="#features">
+                  Explore the features
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </a>
+              </div>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="changes">
+        <div class="container changes-grid">
+          <div class="changes-copy reveal">
+            <span class="kicker">Change history</span>
+            <h2>Every change, <span class="serif-accent">accounted for.</span></h2>
+            <p>
+              Open <b>View changes</b> from any requirement card, feature panel, tree context menu, or the command
+              palette. SpecFlow reads the git worktree directly — no extra bookkeeping.
+            </p>
+            <ul class="check-list">
+              <li>
+                <span class="check-bullet">✓</span>
+                <div><b>Commits since the base</b> with author, relative time, files changed, and +/- line counts.</div>
+              </li>
+              <li>
+                <span class="check-bullet">✓</span>
+                <div><b>Uncommitted files</b> from <span class="mono">git status</span>, including untracked files.</div>
+              </li>
+              <li>
+                <span class="check-bullet">✓</span>
+                <div><b>Colorized diffs</b> for all changes since the base — click a commit to inspect its patch.</div>
+              </li>
+              <li>
+                <span class="check-bullet">✓</span>
+                <div><b>Delete requirement + worktree</b> in one confirmed step, with branch and log cleanup.</div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="changes-demo reveal" aria-hidden="true">
+            <div class="diff-card">
+              <div class="diff-card-head">
+                <span class="diff-dots"><i></i><i></i><i></i></span>
+                <span class="mono">specs/004-change-background-color/plan.md</span>
+                <span class="mini-pill green">+42 −7</span>
+              </div>
+              <div class="diff-body mono">
+                <span class="d-meta">@@ -18,6 +18,12 @@ Implementation plan</span>
+                <span class="d-ctx">## Theme tokens</span>
+                <span class="d-add">+ - Add --app-bg token for both themes</span>
+                <span class="d-add">+ - Map existing hard-coded colors</span>
+                <span class="d-add">+ - Verify contrast in settings screen</span>
+                <span class="d-del">- - Keep the old blue background constant</span>
+                <span class="d-ctx">## Verification</span>
+                <span class="d-add">+ - Update snapshot tests</span>
+              </div>
+            </div>
+            <div class="commit-stack">
+              <div class="commit-card is-active">
+                <span class="commit-dot"></span>
+                <div><b>Plan: change-background-color</b><small class="mono">a1c4f2e · just now</small></div>
+                <span class="commit-stat"><em>+42</em> <i>−7</i></span>
+              </div>
+              <div class="commit-card">
+                <span class="commit-dot cyan"></span>
+                <div><b>Specify: change-background-color</b><small class="mono">82b9d10 · 4m ago</small></div>
+                <span class="commit-stat"><em>+96</em> <i>−0</i></span>
+              </div>
+              <div class="working-card">
+                <span class="file-badge">M</span>
+                <span class="mono">src/theme.ts</span>
+                <span class="working-note">uncommitted</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="install">
+        <div class="container">
+          <div class="install-shell reveal">
+            <div class="install-copy">
+              <span class="kicker">Get started</span>
+              <h2>From clone to first spec <span class="serif-accent">in minutes.</span></h2>
+              <p>
+                SpecFlow is in public preview at <b>0.1.0</b> and not yet on the VS Code Marketplace. Grab the
+                <span class="mono">specflow-vsix</span> CI artifact, or build the VSIX locally:
+              </p>
+              <ol class="install-steps">
+                <li><span>1</span><div><b>Build and package</b><small>Node.js 20+ and npm</small></div></li>
+                <li><span>2</span><div><b>Install the VSIX</b><small>Extensions → … → Install from VSIX… or the CLI below</small></div></li>
+                <li><span>3</span><div><b>Pick a project</b><small>Open a git repo or click the project name in Overview</small></div></li>
+                <li><span>4</span><div><b>Create a requirement</b><small>Let Specify run, review the artifact, approve the gate</small></div></li>
+              </ol>
+              <div class="install-notes">
+                <span>✓ VS Code 1.100+</span>
+                <span>✓ Git 2.30+</span>
+                <span>✓ GitHub Copilot model</span>
+                <span>✓ Optional: uv for auto-install</span>
+              </div>
+            </div>
+
+            <div class="terminal-card">
+              <div class="terminal-head">
+                <span class="window-dots"><i></i><i></i><i></i></span>
+                <span class="mono">terminal</span>
+                <button class="copy-btn" type="button" data-copy-target="install-commands" aria-label="Copy install commands">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="8" y="8" width="11" height="11" rx="2" />
+                    <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+                  </svg>
+                  <span>Copy</span>
+                </button>
+              </div>
+              <pre class="terminal-body mono" id="install-commands"><code><span class="t-prompt">$</span> npm ci
+<span class="t-prompt">$</span> npm run build
+<span class="t-prompt">$</span> npm run vsix
+
+<span class="t-comment"># installs dist/specflow-0.1.0.vsix</span>
+<span class="t-prompt">$</span> code --install-extension dist/specflow-0.1.0.vsix
+
+<span class="t-comment"># or launch an Extension Development Host</span>
+<span class="t-prompt">$</span> code . <span class="t-comment"># then press F5</span></code></pre>
+              <div class="terminal-foot">
+                <span>Output: <span class="mono">dist/specflow-0.1.0.vsix</span></span>
+                <span class="terminal-ok">✓ MIT licensed</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="faq">
+        <div class="container faq-wrap">
+          <div class="section-head reveal">
+            <span class="kicker">FAQ</span>
+            <h2>Good questions, <span class="serif-accent">short answers.</span></h2>
+          </div>
+
+          <div class="faq-list reveal">
+            <details open>
+              <summary>Does SpecFlow need my project open as a workspace folder?</summary>
+              <p>
+                No. Open a repository as a workspace if you like, or click the project name in the Overview header and
+                choose <b>Select Project</b> to pick any git repository on disk. Selecting a folder inside a repository
+                resolves to the main checkout, and recent projects are remembered.
+              </p>
+            </details>
+            <details>
+              <summary>Which Copilot models does it use?</summary>
+              <p>
+                SpecFlow calls VS Code's Language Model API (<span class="mono">vscode.lm</span>), so it uses the models
+                already available to extensions through your GitHub Copilot subscription. You can choose a default model,
+                a model per requirement, and per-stage overrides in settings.
+              </p>
+            </details>
+            <details>
+              <summary>Where are my requirements, worktrees, and run logs stored?</summary>
+              <p>
+                Each project keeps its registry and run logs under <span class="mono">&lt;git-common-dir&gt;/specflow/</span>.
+                Worktrees live outside the repository by default in a sibling
+                <span class="mono">&lt;repo&gt;-worktrees/&lt;NNN&gt;-&lt;slug&gt;</span> folder. There is no backend and no
+                telemetry.
+              </p>
+            </details>
+            <details>
+              <summary>Can two requirements run at the same time?</summary>
+              <p>
+                Yes. Every requirement has its own worktree, branch, and fixed spec directory, so several requirements can
+                run and review in parallel. Feature numbers are allocated centrally so directories never collide.
+              </p>
+            </details>
+            <details>
+              <summary>What happens when I delete a requirement?</summary>
+              <p>
+                After you confirm, SpecFlow removes the git worktree (warning first if there are uncommitted changes),
+                deletes the feature branch when it is not checked out in another worktree, removes the workspace folder,
+                and clears the registry entry and run logs. Deletion is blocked while a stage is running. Use
+                <b>Remove Worktree</b> instead if you want to keep the branch.
+              </p>
+            </details>
+            <details>
+              <summary>Does it run spec-kit extension hooks?</summary>
+              <p>
+                No. SpecFlow owns branch creation and feature-directory resolution and passes
+                <span class="mono">SPECIFY_FEATURE_DIRECTORY</span> itself, so <span class="mono">extensions.yml</span> hooks
+                are intentionally skipped.
+              </p>
+            </details>
+            <details>
+              <summary>Is SpecFlow affiliated with GitHub Spec Kit or the .NET SpecFlow framework?</summary>
+              <p>
+                No. It is an independent community extension released under the MIT License and is not affiliated with or
+                endorsed by GitHub Spec Kit, GitHub Copilot, or the maintainers of the unrelated .NET SpecFlow BDD
+                framework (now Reqnroll).
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="cta-band">
+        <div class="container cta-inner reveal">
+          <div>
+            <h2>Ready to review your next requirement <span class="serif-accent">one gate at a time?</span></h2>
+            <p>Build the VSIX, open VS Code, and let SpecFlow keep the spec-kit loop on track.</p>
+          </div>
+          <a class="btn btn-primary" href="#install">
+            Build the VSIX
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="SpecFlow home">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 5h7a3 3 0 0 1 3 3v11a2.5 2.5 0 0 0 2.5-2.5V8" />
+                <path d="M4 5v11a3 3 0 0 0 3 3h10" />
+                <path d="M9 9h4M9 13h4" />
+                <circle cx="20" cy="6" r="2" />
+              </svg>
+            </span>
+            <span>SpecFlow</span>
+          </a>
+          <p>Spec-driven development with review gates, worktrees, and your Copilot models — inside VS Code.</p>
+          <span class="version-pill">v0.1.0 public preview</span>
+        </div>
+        <nav class="footer-links" aria-label="Footer">
+          <div>
+            <h3>Product</h3>
+            <a href="#features">Features</a>
+            <a href="#workflow">Workflow</a>
+            <a href="#gallery">Preview</a>
+            <a href="#changes">Changes</a>
+          </div>
+          <div>
+            <h3>Get started</h3>
+            <a href="#install">Install</a>
+            <a href="#faq">FAQ</a>
+            <a href="#top">Back to top</a>
+          </div>
+          <div>
+            <h3>Project</h3>
+            <span>Open source · MIT</span>
+            <span>No telemetry</span>
+            <span>Local-first</span>
+          </div>
+        </nav>
+      </div>
+      <div class="container footer-bottom">
+        <span>Independent community extension. Not affiliated with GitHub Spec Kit, GitHub Copilot, or Reqnroll.</span>
+        <span>Built with VS Code, GitHub Copilot, and Spec Kit.</span>
+      </div>
+    </footer>
+
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview" aria-hidden="true" data-lightbox-root>
+      <button class="lightbox-close" type="button" aria-label="Close preview" data-lightbox-close>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+      <button class="lightbox-nav prev" type="button" aria-label="Previous screenshot" data-lightbox-prev>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+      </button>
+      <figure class="lightbox-figure">
+        <img src="" alt="" data-lightbox-image />
+        <figcaption data-lightbox-caption></figcaption>
+      </figure>
+      <button class="lightbox-nav next" type="button" aria-label="Next screenshot" data-lightbox-next>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>

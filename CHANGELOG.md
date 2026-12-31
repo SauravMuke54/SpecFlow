@@ -19,6 +19,7 @@ First public preview.
 - Registry reconciliation against `git worktree list`, safe worktree removal with dirty checks, archive, and per-feature model selection.
 - VSIX packaging from the command palette, dashboard footer, or `npm run vsix`.
 - Open-source project files: README with screenshots, contributing guide, security policy, code of conduct, changelog, roadmap, CI workflow, issue templates, and Dependabot.
+- Project website in `site/` — a framework-free static landing page with an interactive spec-kit stage explorer, screenshot lightbox, dark/light theme toggle, copy-ready install commands, FAQ, and a GitHub Pages deployment workflow (`pages.yml`). Preview locally with `npm run site:serve`.
 
 ### Fixed
 
