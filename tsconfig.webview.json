@@ -3,16 +3,10 @@
   "compilerOptions": {
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "lib": [
-      "ES2022",
-      "DOM",
-      "DOM.Iterable"
-    ],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": [],
     "noEmit": true
   },
-  "include": [
-    "src/webview/**/*.ts"
-  ],
+  "include": ["src/webview/**/*.ts"],
   "exclude": []
 }

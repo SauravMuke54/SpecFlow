@@ -1,4 +1,4 @@
-import { StageId } from '../types';
+import type { StageId } from '../types';
 
 export interface StageDefinition {
   id: StageId;

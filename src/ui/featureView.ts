@@ -1,14 +1,7 @@
-import { FeatureRecord } from '../types';
 import { failedStage, reviewStage, runningStage } from '../stages/flow';
+import type { FeatureRecord } from '../types';
 
-export type FeatureGroup =
-  | 'Running'
-  | 'In review'
-  | 'Attention'
-  | 'Draft'
-  | 'Done'
-  | 'Archived'
-  | 'Missing worktrees';
+export type FeatureGroup = 'Running' | 'In review' | 'Attention' | 'Draft' | 'Done' | 'Archived' | 'Missing worktrees';
 
 export const FEATURE_GROUP_ORDER: FeatureGroup[] = [
   'Running',

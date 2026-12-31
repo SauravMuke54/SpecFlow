@@ -1,17 +1,12 @@
-import * as vscode from 'vscode';
 import { existsSync } from 'node:fs';
 import * as path from 'node:path';
-import { SpecFlowService } from '../orchestrator/service';
+import * as vscode from 'vscode';
 import { isGitRepo } from '../git/gitCli';
+import type { SpecFlowService } from '../orchestrator/service';
 import { isSpecKitInstalled } from '../speckit/locator';
 import { toErrorMessage } from '../util/errors';
-import { Logger } from '../util/logger';
-import type {
-  DashboardPayload,
-  DashboardToHostMessage,
-  HostToWebviewMessage,
-  ToastMessage,
-} from './messages';
+import type { Logger } from '../util/logger';
+import type { DashboardPayload, DashboardToHostMessage, HostToWebviewMessage, ToastMessage } from './messages';
 import { renderWebviewShell, webviewRoots } from './webviewShell';
 
 export class DashboardViewProvider implements vscode.WebviewViewProvider, vscode.Disposable {

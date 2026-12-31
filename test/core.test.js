@@ -138,10 +138,7 @@ test('loads an installed speckit skill and builds a stage prompt', async () => {
   const { root, repo } = makeRepo();
   const skillDir = path.join(repo, '.github', 'skills', 'speckit-specify');
   fs.mkdirSync(skillDir, { recursive: true });
-  fs.writeFileSync(
-    path.join(skillDir, 'SKILL.md'),
-    '---\nname: speckit.specify\n---\n# Specify $ARGUMENTS\n',
-  );
+  fs.writeFileSync(path.join(skillDir, 'SKILL.md'), '---\nname: speckit.specify\n---\n# Specify $ARGUMENTS\n');
   fs.writeFileSync(path.join(repo, '.specify', 'VERSION'), '0.0.0-test\n');
   const layout = await locateSpecKit(repo);
   assert.ok(layout);
@@ -169,7 +166,10 @@ test('loads an installed speckit skill and builds a stage prompt', async () => {
   });
   assert.match(prompt, /# Specify Add login with email/);
   assert.match(prompt, /stage_complete/);
-  assert.match(prompt, /Required artifact\(s\) for this stage: specs\/001-login\/spec\.md, specs\/001-login\/checklists\/requirements\.md/);
+  assert.match(
+    prompt,
+    /Required artifact\(s\) for this stage: specs\/001-login\/spec\.md, specs\/001-login\/checklists\/requirements\.md/,
+  );
   assert.match(prompt, /SPECIFY_FEATURE_DIRECTORY=/);
   assert.match(prompt, /already chosen and fixed to 'specs\/001-login'/);
   assert.match(prompt, /Do NOT create, rename, or timestamp another directory/);
@@ -245,10 +245,22 @@ test('provisioning copies missing Spec Kit files into a worktree without overwri
   assert.ok(result.copied.includes('.github/skills/speckit-plan/SKILL.md'));
   assert.ok(!result.copied.includes('.specify/feature.json'));
   assert.ok(!result.copied.includes('.specify/linked-secret.txt'));
-  assert.equal(fs.readFileSync(path.join(worktree, '.specify', 'templates', 'plan-template.md'), 'utf8'), 'worktree template\n');
-  assert.equal(fs.readFileSync(path.join(worktree, '.specify', 'feature.json'), 'utf8'), '{"feature_directory":"specs/009-worktree"}\n');
-  assert.equal(fs.readFileSync(path.join(worktree, '.specify', 'memory', 'constitution.md'), 'utf8'), 'main constitution\n');
-  assert.equal(fs.readFileSync(path.join(worktree, '.github', 'skills', 'speckit-plan', 'SKILL.md'), 'utf8'), '# Plan\n');
+  assert.equal(
+    fs.readFileSync(path.join(worktree, '.specify', 'templates', 'plan-template.md'), 'utf8'),
+    'worktree template\n',
+  );
+  assert.equal(
+    fs.readFileSync(path.join(worktree, '.specify', 'feature.json'), 'utf8'),
+    '{"feature_directory":"specs/009-worktree"}\n',
+  );
+  assert.equal(
+    fs.readFileSync(path.join(worktree, '.specify', 'memory', 'constitution.md'), 'utf8'),
+    'main constitution\n',
+  );
+  assert.equal(
+    fs.readFileSync(path.join(worktree, '.github', 'skills', 'speckit-plan', 'SKILL.md'), 'utf8'),
+    '# Plan\n',
+  );
   assert.ok((fs.statSync(path.join(worktree, '.specify', 'scripts', 'bash', 'setup-plan.sh')).mode & 0o111) !== 0);
   assert.ok(result.copied.every((entry) => !entry.startsWith('..') && !entry.startsWith('/')));
   assert.equal(fs.existsSync(path.join(root, 'escape.txt')), false);
@@ -441,10 +453,7 @@ test('change history lists commits, working changes and diffs for a feature work
   assert.match(changes.diff, /\+hello feature/);
   assert.match(changes.diff, /\+uncommitted edit/);
   assert.equal(changes.selectedCommit, undefined);
-  assert.deepEqual(
-    changes.working.map((file) => `${file.status}:${file.path}`).sort(),
-    ['?:notes.txt', 'M:README.md'],
-  );
+  assert.deepEqual(changes.working.map((file) => `${file.status}:${file.path}`).sort(), ['?:notes.txt', 'M:README.md']);
 
   const single = await collectFeatureChanges({
     worktreePath: worktree,
@@ -506,10 +515,10 @@ test('misplaced untracked spec artifacts are moved into the feature directory', 
 
   const feature = { specDir: 'specs/004-demo' };
   const recovered = await recoverMisplacedSpecArtifacts(feature, STAGE_DEFINITIONS.specify, repo);
-  assert.deepEqual(
-    recovered.moved.map((item) => item.to).sort(),
-    ['specs/004-demo/checklists/requirements.md', 'specs/004-demo/spec.md'],
-  );
+  assert.deepEqual(recovered.moved.map((item) => item.to).sort(), [
+    'specs/004-demo/checklists/requirements.md',
+    'specs/004-demo/spec.md',
+  ]);
   assert.equal(fs.readFileSync(path.join(repo, 'specs', '004-demo', 'spec.md'), 'utf8'), '# Demo spec\n');
   assert.equal(
     fs.readFileSync(path.join(repo, 'specs', '004-demo', 'checklists', 'requirements.md'), 'utf8'),
@@ -597,48 +606,46 @@ test('doctor allows initialization through uv when the specify CLI is missing', 
   fs.rmSync(root, { recursive: true, force: true });
 });
 
-test(
-  'spec-kit init runs non-interactively and reports detected command files',
-  { skip: process.platform === 'win32' },
-  async () => {
-    const { root, repo } = makeRepo();
-    fs.rmSync(path.join(repo, '.specify'), { recursive: true, force: true });
-    const bin = path.join(root, 'bin');
-    fs.mkdirSync(bin);
-    const fake = path.join(bin, 'specify');
-    fs.writeFileSync(
-      fake,
-      [
-        '#!/bin/sh',
-        'if [ "$1" = "--version" ]; then echo "specify 9.9.9-test"; exit 0; fi',
-        'if [ "$1" = "init" ]; then',
-        '  mkdir -p .github/skills/speckit-specify .specify',
-        '  printf "%s\\n" "$@" > .fake-init-args',
-        '  echo "# fake" > .github/skills/speckit-specify/SKILL.md',
-        '  exit 0',
-        'fi',
-        'exit 2',
-        '',
-      ].join('\n'),
-    );
-    fs.chmodSync(fake, 0o755);
+test('spec-kit init runs non-interactively and reports detected command files', {
+  skip: process.platform === 'win32',
+}, async () => {
+  const { root, repo } = makeRepo();
+  fs.rmSync(path.join(repo, '.specify'), { recursive: true, force: true });
+  const bin = path.join(root, 'bin');
+  fs.mkdirSync(bin);
+  const fake = path.join(bin, 'specify');
+  fs.writeFileSync(
+    fake,
+    [
+      '#!/bin/sh',
+      'if [ "$1" = "--version" ]; then echo "specify 9.9.9-test"; exit 0; fi',
+      'if [ "$1" = "init" ]; then',
+      '  mkdir -p .github/skills/speckit-specify .specify',
+      '  printf "%s\\n" "$@" > .fake-init-args',
+      '  echo "# fake" > .github/skills/speckit-specify/SKILL.md',
+      '  exit 0',
+      'fi',
+      'exit 2',
+      '',
+    ].join('\n'),
+  );
+  fs.chmodSync(fake, 0o755);
 
-    const previousPath = process.env.PATH;
-    process.env.PATH = `${bin}${path.delimiter}${previousPath ?? ''}`;
-    try {
-      const lines = [];
-      const channel = { appendLine: (line) => lines.push(line) };
-      const token = { isCancellationRequested: false, onCancellationRequested: () => ({ dispose() {} }) };
-      await runSpecKitInit({ projectRoot: repo, cliAvailable: true, channel, token });
+  const previousPath = process.env.PATH;
+  process.env.PATH = `${bin}${path.delimiter}${previousPath ?? ''}`;
+  try {
+    const lines = [];
+    const channel = { appendLine: (line) => lines.push(line) };
+    const token = { isCancellationRequested: false, onCancellationRequested: () => ({ dispose() {} }) };
+    await runSpecKitInit({ projectRoot: repo, cliAvailable: true, channel, token });
 
-      const args = fs.readFileSync(path.join(repo, '.fake-init-args'), 'utf8').trim().split('\n');
-      assert.deepEqual(args, ['init', '--here', '--force', '--non-interactive', '--integration', 'copilot']);
-      assert.ok(lines.some((line) => line.includes('specify 9.9.9-test')));
-      assert.ok(lines.some((line) => line.includes('finished successfully')));
-      assert.equal(await isSpecKitInstalled(repo), true);
-    } finally {
-      process.env.PATH = previousPath;
-      fs.rmSync(root, { recursive: true, force: true });
-    }
-  },
-);
+    const args = fs.readFileSync(path.join(repo, '.fake-init-args'), 'utf8').trim().split('\n');
+    assert.deepEqual(args, ['init', '--here', '--force', '--non-interactive', '--integration', 'copilot']);
+    assert.ok(lines.some((line) => line.includes('specify 9.9.9-test')));
+    assert.ok(lines.some((line) => line.includes('finished successfully')));
+    assert.equal(await isSpecKitInstalled(repo), true);
+  } finally {
+    process.env.PATH = previousPath;
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

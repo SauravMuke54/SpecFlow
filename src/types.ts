@@ -25,14 +25,7 @@ export const STAGE_ORDER: StageId[] = [
 ];
 
 export type StageStatus =
-  | 'pending'
-  | 'running'
-  | 'awaiting_review'
-  | 'approved'
-  | 'changes_requested'
-  | 'stale'
-  | 'failed'
-  | 'cancelled';
+  'pending' | 'running' | 'awaiting_review' | 'approved' | 'changes_requested' | 'stale' | 'failed' | 'cancelled';
 
 export interface StageState {
   status: StageStatus;

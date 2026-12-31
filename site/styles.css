@@ -1183,8 +1183,11 @@ ol {
   padding: 24px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background:
-    linear-gradient(160deg, color-mix(in srgb, var(--surface-solid) 90%, transparent), color-mix(in srgb, var(--surface-solid) 55%, transparent));
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--surface-solid) 90%, transparent),
+    color-mix(in srgb, var(--surface-solid) 55%, transparent)
+  );
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
   overflow: hidden;
   transition:

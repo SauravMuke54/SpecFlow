@@ -2,9 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { highestFeatureNumber, repoIdentity } from '../git/gitCli';
-import { emptyStages, FeatureCreateInput, FeatureRecord, StageId } from '../types';
+import { emptyStages, type FeatureCreateInput, type FeatureRecord, type StageId } from '../types';
 import { Mutex } from '../util/lock';
-import { Logger } from '../util/logger';
+import type { Logger } from '../util/logger';
 import { registryPath, specflowDir } from './paths';
 
 interface RegistryFile {
@@ -71,9 +71,7 @@ export class Registry {
 
   async findByWorktree(worktreePath: string): Promise<FeatureRecord | undefined> {
     const registry = await this.load();
-    return registry.features.find(
-      (feature) => path.resolve(feature.worktreePath) === path.resolve(worktreePath),
-    );
+    return registry.features.find((feature) => path.resolve(feature.worktreePath) === path.resolve(worktreePath));
   }
 
   async peekNumber(specDirectories: string[]): Promise<number> {
@@ -142,7 +140,12 @@ export class Registry {
     });
   }
 
-  async setStageStatus(id: string, stage: StageId, status: FeatureRecord['stages'][StageId]['status'], error?: string): Promise<void> {
+  async setStageStatus(
+    id: string,
+    stage: StageId,
+    status: FeatureRecord['stages'][StageId]['status'],
+    error?: string,
+  ): Promise<void> {
     await this.mutate(id, (feature) => {
       feature.stages[stage].status = status;
       feature.stages[stage].error = error;

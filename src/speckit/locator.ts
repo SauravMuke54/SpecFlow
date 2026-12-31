@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { StageId } from '../types';
+import type { StageId } from '../types';
 
 const execFileAsync = promisify(execFile);
 

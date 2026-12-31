@@ -2,8 +2,8 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { resolveInside } from '../agent/sandbox';
 import { runGit } from '../git/gitCli';
-import { FeatureRecord } from '../types';
-import { StageDefinition } from './definitions';
+import type { FeatureRecord } from '../types';
+import type { StageDefinition } from './definitions';
 
 export interface RecoveredArtifacts {
   /** Untracked files moved into the feature's canonical spec directory. */

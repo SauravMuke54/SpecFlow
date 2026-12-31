@@ -2,6 +2,7 @@
 .vscode-test/**
 .github/**
 site/**
+biome.json
 node_modules/**
 src/**
 out/**

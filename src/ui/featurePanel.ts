@@ -1,10 +1,10 @@
-import * as vscode from 'vscode';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
-import { SpecFlowService } from '../orchestrator/service';
+import * as vscode from 'vscode';
+import type { SpecFlowService } from '../orchestrator/service';
 import { isSpecKitInstalled } from '../speckit/locator';
 import { STAGE_DEFINITIONS } from '../stages/definitions';
-import { STAGE_IDS, FeatureRecord } from '../types';
+import { type FeatureRecord, STAGE_IDS } from '../types';
 import { toErrorMessage } from '../util/errors';
 import type {
   FeatureDetailPayload,
@@ -84,16 +84,11 @@ export class FeaturePanels implements vscode.Disposable {
     }
     let panel = this.panels.get(featureId);
     if (!panel) {
-      panel = vscode.window.createWebviewPanel(
-        'specflow.feature',
-        panelTitle(feature),
-        vscode.ViewColumn.Beside,
-        {
-          enableScripts: true,
-          retainContextWhenHidden: true,
-          localResourceRoots: webviewRoots(this.extensionUri),
-        },
-      );
+      panel = vscode.window.createWebviewPanel('specflow.feature', panelTitle(feature), vscode.ViewColumn.Beside, {
+        enableScripts: true,
+        retainContextWhenHidden: true,
+        localResourceRoots: webviewRoots(this.extensionUri),
+      });
       this.attach(panel, featureId);
       this.panels.set(featureId, panel);
     }
@@ -197,9 +192,7 @@ export class FeaturePanels implements vscode.Disposable {
           artifacts.push(...(await checklistArtifacts(feature)));
           continue;
         }
-        const relative = produce.startsWith('.specify/')
-          ? produce
-          : path.join(feature.specDir, produce);
+        const relative = produce.startsWith('.specify/') ? produce : path.join(feature.specDir, produce);
         artifacts.push({
           path: relative,
           label: path.basename(produce),

@@ -16,10 +16,11 @@ By participating you agree to follow the [Code of Conduct](./CODE_OF_CONDUCT.md)
 
 ```bash
 npm ci             # install dependencies
+npm run lint       # Biome lint, formatting, and import-order checks
 npm run build      # bundle extension + webview assets into dist/
 npm run check      # strict TypeScript check for extension and webview code
 npm run test:smoke # compile with tsc and run node:test smoke tests
-npm test           # check + smoke tests
+npm test           # lint + type check + smoke tests
 ```
 
 Open the repository in VS Code and press **F5** (**Run Extension**) to launch an Extension Development Host with the extension loaded. In that window, open a git repository (ideally one initialized with Spec Kit) and click the SpecFlow icon in the activity bar.
@@ -28,9 +29,20 @@ Useful scripts:
 
 | Script | Purpose |
 | --- | --- |
+| `npm run lint` | Biome lint, formatting, and import-order checks |
+| `npm run lint:fix` | Auto-fix lint issues, formatting, and import order |
+| `npm run format` | Format supported files with Biome |
+| `npm run format:check` | Check formatting without writing files |
 | `npm run watch` | Rebuild extension and webviews on change |
 | `npm run vsix` | Package `dist/specflow-<version>.vsix` with `@vscode/vsce` |
 | `npm run compile` | Emit plain `tsc` output into `out/` (used by smoke tests) |
+
+## Code style
+
+- [Biome](https://biomejs.dev/) handles linting, formatting, and import sorting. Its configuration is in [`biome.json`](./biome.json).
+- Run `npm run lint:fix` before opening a pull request; `npm run lint` verifies the same checks without writing files.
+- VS Code recommends the Biome extension through [`.vscode/extensions.json`](./.vscode/extensions.json) for inline diagnostics and formatting.
+- Keep TypeScript strict — `npm run check` covers types, while Biome covers style and lint.
 
 ## Project layout
 
@@ -78,7 +90,7 @@ For UI changes, also run the extension in the Extension Development Host (or ren
 - Keep changes focused and describe the user-visible effect in the PR description.
 - Update `README.md`, `docs/`, or `CHANGELOG.md` when behavior, settings, or commands change.
 - Note any security-relevant impact (new tool capability, new spawning code, CSP changes, new dependency).
-- Make sure CI (type check, smoke tests, VSIX build) is green.
+- Make sure CI (lint and format, type check, smoke tests, VSIX build) is green.
 
 ## Releasing (maintainers)
 

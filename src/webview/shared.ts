@@ -1,4 +1,4 @@
-import { StageStatus } from '../types';
+import type { StageStatus } from '../types';
 
 declare global {
   function acquireVsCodeApi<T = unknown>(): {
@@ -48,12 +48,18 @@ export const ICONS = {
   settings: icon(
     '<path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/><circle cx="5.5" cy="4.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="10" cy="8" r="1.5" fill="currentColor" stroke="none"/><circle cx="6.5" cy="11.5" r="1.5" fill="currentColor" stroke="none"/>',
   ),
-  sparkle: icon('<path d="M8 1.6l1.6 4.2 4.2 1.6-4.2 1.6L8 13.2 6.4 9l-4.2-1.6L6.4 5.8z" fill="currentColor" stroke="none"/>'),
+  sparkle: icon(
+    '<path d="M8 1.6l1.6 4.2 4.2 1.6-4.2 1.6L8 13.2 6.4 9l-4.2-1.6L6.4 5.8z" fill="currentColor" stroke="none"/>',
+  ),
   folder: icon('<path d="M2 4.4a1 1 0 0 1 1-1h3l1.2 1.5H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/>'),
   chevronDown: icon('<path d="M4.2 6.2L8 10l3.8-3.8"/>', 12),
   alert: icon('<path d="M8 2.2l6.2 10.8H1.8z"/><path d="M8 6.2v3.2M8 11.4v.2"/>'),
-  file: icon('<path d="M4 1.8h5l3 3V14a.8.8 0 0 1-.8.8H4a.8.8 0 0 1-.8-.8V2.6A.8.8 0 0 1 4 1.8z"/><path d="M9 1.8V5h3"/>'),
-  external: icon('<path d="M9.5 2.5h4v4M13.2 2.8L7.2 8.8"/><path d="M6.5 4H3.8a1 1 0 0 0-1 1v7.2a1 1 0 0 0 1 1H11a1 1 0 0 0 1-1V9.5"/>'),
+  file: icon(
+    '<path d="M4 1.8h5l3 3V14a.8.8 0 0 1-.8.8H4a.8.8 0 0 1-.8-.8V2.6A.8.8 0 0 1 4 1.8z"/><path d="M9 1.8V5h3"/>',
+  ),
+  external: icon(
+    '<path d="M9.5 2.5h4v4M13.2 2.8L7.2 8.8"/><path d="M6.5 4H3.8a1 1 0 0 0-1 1v7.2a1 1 0 0 0 1 1H11a1 1 0 0 0 1-1V9.5"/>',
+  ),
   panel: icon('<rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M9.5 2.5v11"/>'),
   stop: icon('<rect x="4.2" y="4.2" width="7.6" height="7.6" rx="1.2" fill="currentColor" stroke="none"/>'),
   clock: icon('<circle cx="8" cy="8" r="5.6"/><path d="M8 4.8V8l2.2 1.4"/>'),
@@ -66,7 +72,9 @@ export const ICONS = {
   layers: icon('<path d="M8 2.2l5.6 3L8 8.2 2.4 5.2z"/><path d="M2.4 8.2L8 11.2l5.6-3M2.4 10.9L8 13.9l5.6-3"/>'),
   inbox: icon('<path d="M2.2 8.6L4 3.4h8l1.8 5.2v4.2H2.2z"/><path d="M2.2 8.6h3.4l.8 1.6h3.2l.8-1.6h3.4"/>'),
   package: icon('<path d="M8 1.8l5.4 2.8v6.8L8 14.2l-5.4-2.8V4.6z"/><path d="M2.6 4.6L8 7.4l5.4-2.8M8 7.4v6.8"/>'),
-  trash: icon('<path d="M3 4.5h10M6 4.5V3h4v1.5M4.4 4.5l.6 8.3a1 1 0 0 0 1 .8h4a1 1 0 0 0 1-.8l.6-8.3M6.8 7v3.8M9.2 7v3.8"/>'),
+  trash: icon(
+    '<path d="M3 4.5h10M6 4.5V3h4v1.5M4.4 4.5l.6 8.3a1 1 0 0 0 1 .8h4a1 1 0 0 0 1-.8l.6-8.3M6.8 7v3.8M9.2 7v3.8"/>',
+  ),
   history: icon('<path d="M2.8 8a5.2 5.2 0 1 0 1.5-3.65"/><path d="M2.7 2.8v2.6h2.6"/><path d="M8 5.1v3.1l2.1 1.3"/>'),
 };
 

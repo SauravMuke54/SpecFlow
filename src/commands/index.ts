@@ -1,17 +1,17 @@
-import * as vscode from 'vscode';
 import { spawn } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
-import { SpecFlowService } from '../orchestrator/service';
-import { ProjectStore } from '../state/projects';
-import { FeaturesTreeProvider } from '../ui/tree';
-import { FeaturePanels } from '../ui/featurePanel';
-import { FeatureRecord } from '../types';
-import { toErrorMessage } from '../util/errors';
+import * as vscode from 'vscode';
 import { currentBranch, isGitRepo, primaryWorktreeRoot } from '../git/gitCli';
-import { doctor, type DoctorReport } from '../speckit/doctor';
+import type { SpecFlowService } from '../orchestrator/service';
+import { type DoctorReport, doctor } from '../speckit/doctor';
 import { isSpecKitInstalled } from '../speckit/locator';
 import { runSpecKitInit } from '../speckit/setup';
+import type { ProjectStore } from '../state/projects';
+import type { FeatureRecord } from '../types';
+import type { FeaturePanels } from '../ui/featurePanel';
+import type { FeaturesTreeProvider } from '../ui/tree';
+import { toErrorMessage } from '../util/errors';
 
 function pad(value: number): string {
   return String(value).padStart(3, '0');
@@ -91,7 +91,11 @@ async function selectProject(
   let candidate = picked.projectPath;
   if (picked.action === 'browse') {
     const fallback = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
-    const defaultUri = current ? vscode.Uri.file(path.dirname(current)) : fallback ? vscode.Uri.file(fallback) : undefined;
+    const defaultUri = current
+      ? vscode.Uri.file(path.dirname(current))
+      : fallback
+        ? vscode.Uri.file(fallback)
+        : undefined;
     const selected = await vscode.window.showOpenDialog({
       canSelectFiles: false,
       canSelectFolders: true,
@@ -176,7 +180,9 @@ async function buildVsix(context: vscode.ExtensionContext): Promise<void> {
   try {
     await fs.access(script);
   } catch {
-    throw new Error('The VSIX build script was not found in this installation. Run the command from the SpecFlow development host.');
+    throw new Error(
+      'The VSIX build script was not found in this installation. Run the command from the SpecFlow development host.',
+    );
   }
 
   const channel = vscode.window.createOutputChannel('SpecFlow VSIX');
@@ -224,7 +230,9 @@ async function buildVsix(context: vscode.ExtensionContext): Promise<void> {
 
   if (result.code !== 0 || !result.outPath) {
     channel.show(true);
-    throw new Error(`VSIX build failed (exit code ${result.code}). See the "SpecFlow VSIX" output channel for details.`);
+    throw new Error(
+      `VSIX build failed (exit code ${result.code}). See the "SpecFlow VSIX" output channel for details.`,
+    );
   }
   const action = await vscode.window.showInformationMessage(`VSIX built: ${result.outPath}`, 'Reveal in Folder');
   if (action === 'Reveal in Folder') {
@@ -275,9 +283,7 @@ async function initializeSpecKit(
   }
 }
 
-function wrap(
-  task: (...args: unknown[]) => Promise<void>,
-): (...args: unknown[]) => Promise<void> {
+function wrap(task: (...args: unknown[]) => Promise<void>): (...args: unknown[]) => Promise<void> {
   return async (...args: unknown[]) => {
     try {
       await task(...args);
@@ -356,7 +362,11 @@ export function registerCommands(
       branch = picked;
       baseRef = picked;
     } else {
-      const branchInput = await vscode.window.showInputBox({ prompt: 'New branch name', value: branch, ignoreFocusOut: true });
+      const branchInput = await vscode.window.showInputBox({
+        prompt: 'New branch name',
+        value: branch,
+        ignoreFocusOut: true,
+      });
       if (!branchInput) {
         return;
       }
@@ -381,7 +391,14 @@ export function registerCommands(
       return;
     }
 
-    const feature = await service.createFeature({ projectRoot, description, slug, branch, baseRef, attachExisting: mode.value });
+    const feature = await service.createFeature({
+      projectRoot,
+      description,
+      slug,
+      branch,
+      baseRef,
+      attachExisting: mode.value,
+    });
     const start = await vscode.window.showInformationMessage(
       `Worktree ready for ${feature.branch}. Start the Specify stage?`,
       'Start Specify',
@@ -415,7 +432,8 @@ export function registerCommands(
     }
 
     const blocking = report.checks.filter(
-      (check) => !check.ok && (check.id === 'trust' || check.id === 'git' || (check.id === 'cli' && !report.uvAvailable)),
+      (check) =>
+        !check.ok && (check.id === 'trust' || check.id === 'git' || (check.id === 'cli' && !report.uvAvailable)),
     );
     if (!report.canInitialize || blocking.length > 0) {
       const detail = blocking.map((check) => `• ${check.label}: ${check.detail}`).join('\n');
@@ -483,7 +501,10 @@ export function registerCommands(
     if (!feature) {
       return;
     }
-    const feedback = await vscode.window.showInputBox({ prompt: 'Describe the changes requested', ignoreFocusOut: true });
+    const feedback = await vscode.window.showInputBox({
+      prompt: 'Describe the changes requested',
+      ignoreFocusOut: true,
+    });
     if (feedback) {
       await service.requestChanges(feature.id, feedback);
     }

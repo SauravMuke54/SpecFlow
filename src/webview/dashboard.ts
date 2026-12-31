@@ -1,12 +1,8 @@
-import { STAGE_IDS, FeatureRecord, StageId } from '../types';
 import { STAGE_DEFINITIONS } from '../stages/definitions';
 import { failedStage, hasStarted, nextRequiredStage, reviewStage, runningStage } from '../stages/flow';
-import { FEATURE_GROUP_LABELS, featureGroup, FeatureGroup } from '../ui/featureView';
-import type {
-  DashboardPayload,
-  DashboardToHostMessage,
-  HostToWebviewMessage,
-} from '../ui/messages';
+import { type FeatureRecord, STAGE_IDS, type StageId } from '../types';
+import { FEATURE_GROUP_LABELS, type FeatureGroup, featureGroup } from '../ui/featureView';
+import type { DashboardPayload, DashboardToHostMessage, HostToWebviewMessage } from '../ui/messages';
 import {
   BRAND_LOGO,
   escapeHtml,
@@ -16,7 +12,7 @@ import {
   pillHtml,
   showToast,
   statusLabel,
-  Tone,
+  type Tone,
 } from './shared';
 
 type Filter = 'all' | 'active' | 'review';
@@ -116,9 +112,7 @@ function stageHint(feature: FeatureRecord): string {
   }
   const next = nextRequiredStage(feature);
   if (next) {
-    return hasStarted(feature)
-      ? `Next: <strong>${escapeHtml(stageLabel(next))}</strong>`
-      : 'Ready when you are';
+    return hasStarted(feature) ? `Next: <strong>${escapeHtml(stageLabel(next))}</strong>` : 'Ready when you are';
   }
   return 'All required stages approved';
 }
@@ -218,10 +212,12 @@ function render(): void {
             <h3>${needsProject ? 'Select a project' : 'Cannot read this workspace'}</h3>
             <p>${needsProject ? 'Choose a git repository for SpecFlow to track. You can browse to any project on disk and stay in this window.' : escapeHtml(state.error)}</p>
             <div class="empty-actions">
-              ${needsProject
-                ? `<button class="btn btn-primary" data-action="selectProject">${ICONS.folder}<span>Select Project</span></button>`
-                : `<button class="btn btn-primary" data-action="refresh">${ICONS.refresh}<span>Try again</span></button>
-                   <button class="btn btn-secondary" data-action="selectProject">${ICONS.folder}<span>Select Project</span></button>`}
+              ${
+                needsProject
+                  ? `<button class="btn btn-primary" data-action="selectProject">${ICONS.folder}<span>Select Project</span></button>`
+                  : `<button class="btn btn-primary" data-action="refresh">${ICONS.refresh}<span>Try again</span></button>
+                   <button class="btn btn-secondary" data-action="selectProject">${ICONS.folder}<span>Select Project</span></button>`
+              }
             </div>
             ${needsProject ? `<p class="empty-hint">SpecFlow stores its state inside the selected repository, so worktrees and run logs stay with the project.</p>` : ''}
           </div>
@@ -249,11 +245,12 @@ function render(): void {
   const filterButton = (value: Filter, label: string, count: number): string =>
     `<button class="filter${filter === value ? ' active' : ''}" data-filter="${value}" role="tab" aria-selected="${filter === value}">${label}<span class="filter-count">${count}</span></button>`;
 
-  const list = features.length === 0
-    ? renderEmpty(repoName, hasSpecKit)
-    : visible.length === 0
-      ? `<div class="list-empty">No features match this filter.</div>`
-      : visible.map(renderCard).join('');
+  const list =
+    features.length === 0
+      ? renderEmpty(repoName, hasSpecKit)
+      : visible.length === 0
+        ? `<div class="list-empty">No features match this filter.</div>`
+        : visible.map(renderCard).join('');
 
   const modelText = defaultModel.trim() ? defaultModel.trim() : 'Auto model';
 
@@ -269,9 +266,10 @@ function render(): void {
           <button class="icon-btn" data-action="refresh" title="Refresh features" aria-label="Refresh features">${ICONS.refresh}</button>
         </div>
         ${renderRepoSwitch(repoName, state.repoPath)}
-        ${hasSpecKit
-          ? `<div class="spec-status" title="Spec Kit command files were detected in this repository">${ICONS.check}<span>Spec Kit ready</span></div>`
-          : `<div class="setup-banner" role="note">
+        ${
+          hasSpecKit
+            ? `<div class="spec-status" title="Spec Kit command files were detected in this repository">${ICONS.check}<span>Spec Kit ready</span></div>`
+            : `<div class="setup-banner" role="note">
               <div class="setup-head">
                 <span class="setup-icon">${ICONS.layers}</span>
                 <div class="setup-copy">
@@ -280,7 +278,8 @@ function render(): void {
                 </div>
               </div>
               <button class="btn btn-primary btn-sm setup-btn" data-action="initProject">${ICONS.layers}<span>Initialize Spec Kit</span></button>
-            </div>`}
+            </div>`
+        }
         <button class="btn btn-primary new-btn" data-action="newRequirement">${ICONS.plus}<span>New Requirement</span></button>
         <div class="stats">
           <div class="stat"><div class="stat-value">${active}</div><div class="stat-label">Active</div></div>

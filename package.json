@@ -372,15 +372,20 @@
   "scripts": {
     "vscode:prepublish": "npm run build",
     "check": "tsc -p ./ --noEmit && tsc -p tsconfig.webview.json --noEmit",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
     "compile": "tsc -p ./",
     "build": "node esbuild.mjs",
     "watch": "node esbuild.mjs --watch",
     "vsix": "node scripts/build-vsix.mjs",
-    "test": "npm run check && npm run test:smoke",
+    "test": "npm run lint && npm run check && npm run test:smoke",
     "test:smoke": "npm run compile && node --test test/*.test.js",
     "site:serve": "node scripts/serve-site.mjs"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
     "@types/node": "^22.20.8",
     "@types/vscode": "^1.100.0",
     "@vscode/vsce": "^4.1.1",

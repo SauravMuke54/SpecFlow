@@ -1,5 +1,5 @@
-import { build, context } from 'esbuild';
 import { copyFile, mkdir } from 'node:fs/promises';
+import { build, context } from 'esbuild';
 
 const watch = process.argv.includes('--watch');
 const webviewOut = 'dist/webview';

@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs';
-import { resolveCommit, runGit } from './gitCli';
 import type { ChangeFileView, CommitView, FeatureChangesPayload } from '../ui/messages';
+import { resolveCommit, runGit } from './gitCli';
 
 const MAX_DIFF_CHARS = 120_000;
 const MAX_COMMITS = 100;
