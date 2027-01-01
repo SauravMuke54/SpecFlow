@@ -12,13 +12,41 @@ export const UV_RUN_PREFIX = ['tool', 'run', '--from', SPEC_KIT_SOURCE, 'specify
 /** Non-interactive init that works both for fresh projects and re-runs. */
 export const INIT_ARGS = ['init', '--here', '--force', '--non-interactive', '--integration', 'copilot'];
 export const UV_INSTALL_HINT = `uv tool install specify-cli --from ${SPEC_KIT_SOURCE}`;
+export const UV_INSTALLER_URL = 'https://astral.sh/uv/install.sh';
+export const UV_INSTALLER_PS1_URL = 'https://astral.sh/uv/install.ps1';
 export const INIT_HINT = 'specify init --here --force --non-interactive --integration copilot';
+
+export interface UvInstallCommand {
+  command: string;
+  args: string[];
+  /** Human-readable command shown in confirmations and the output channel. */
+  display: string;
+}
+
+/** Official uv installer invocation for the given platform. */
+export function uvInstallCommand(platform: NodeJS.Platform = process.platform): UvInstallCommand {
+  if (platform === 'win32') {
+    const script = `irm ${UV_INSTALLER_PS1_URL} | iex`;
+    return {
+      command: 'powershell',
+      args: ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script],
+      display: `powershell -NoProfile -ExecutionPolicy Bypass -Command "${script}"`,
+    };
+  }
+  const script = `curl -LsSf ${UV_INSTALLER_URL} | sh`;
+  return {
+    command: 'sh',
+    args: ['-c', script],
+    display: script,
+  };
+}
 
 export interface CliInfo {
   cliAvailable: boolean;
   cliPath?: string;
   cliVersion?: string;
   uvAvailable: boolean;
+  uvPath?: string;
   uvVersion?: string;
 }
 
@@ -69,13 +97,54 @@ async function uvToolBinDirs(): Promise<string[]> {
   return [...dirs];
 }
 
-async function probeSpecify(file: string): Promise<{ path: string; version: string } | undefined> {
+/** Directories where the official uv installer may place the `uv` binary. */
+function uvInstallDirs(): string[] {
+  const dirs = new Set<string>();
+  for (const configured of [process.env.UV_INSTALL_DIR, process.env.XDG_BIN_HOME]) {
+    const value = configured?.trim();
+    if (value) {
+      dirs.add(value);
+    }
+  }
+  dirs.add(path.join(os.homedir(), '.local', 'bin'));
+  dirs.add(path.join(os.homedir(), '.cargo', 'bin'));
+  return [...dirs];
+}
+
+async function probeExecutable(file: string): Promise<{ path: string; version: string } | undefined> {
   const result = await tryExec(file, ['--version']);
   if (!result) {
     return undefined;
   }
   const version = firstLine(result.stdout) || firstLine(result.stderr) || 'available';
   return { path: file, version };
+}
+
+/**
+ * Finds a working `uv` executable on PATH or in the directories used by the
+ * official installer, so a freshly installed uv works without restarting VS
+ * Code or reloading the shell PATH.
+ */
+export async function resolveUv(): Promise<{ path: string; version: string } | undefined> {
+  const onPath = await probeExecutable('uv');
+  if (onPath) {
+    return onPath;
+  }
+  const executable = process.platform === 'win32' ? 'uv.exe' : 'uv';
+  for (const dir of uvInstallDirs()) {
+    const candidate = path.join(dir, executable);
+    if (await exists(candidate)) {
+      const found = await probeExecutable(candidate);
+      if (found) {
+        return found;
+      }
+    }
+  }
+  return undefined;
+}
+
+async function probeSpecify(file: string): Promise<{ path: string; version: string } | undefined> {
+  return probeExecutable(file);
 }
 
 /**
@@ -101,13 +170,14 @@ export async function resolveSpecify(): Promise<{ path: string; version: string 
 }
 
 export async function detectCli(): Promise<CliInfo> {
-  const [uv, cli] = await Promise.all([tryExec('uv', ['--version']), resolveSpecify()]);
+  const [uv, cli] = await Promise.all([resolveUv(), resolveSpecify()]);
   return {
     cliAvailable: Boolean(cli),
     cliPath: cli?.path,
     cliVersion: cli?.version,
     uvAvailable: Boolean(uv),
-    uvVersion: uv ? firstLine(uv.stdout) : undefined,
+    uvPath: uv?.path,
+    uvVersion: uv?.version,
   };
 }
 

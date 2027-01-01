@@ -687,7 +687,7 @@ function render(): void {
   if (!payload.hasSpecKit) {
     banners.push(
       `<div class="banner banner-info">${ICONS.layers}<div class="banner-content">
-        <div><strong>Spec Kit is not initialized in this repository.</strong> SpecFlow needs the spec-kit command files to run stages — it can install the CLI with <span class="mono">uv</span> and run <span class="mono">specify init</span> for you.</div>
+        <div><strong>Spec Kit is not initialized in this repository.</strong> SpecFlow needs the spec-kit command files to run stages — it can install <span class="mono">uv</span> and the CLI if needed, then run <span class="mono">specify init</span> for you.</div>
         <div class="banner-actions"><button class="btn btn-primary btn-xs" data-feature-action="initProject">${ICONS.layers}<span>Initialize Spec Kit</span></button></div>
       </div></div>`,
     );
