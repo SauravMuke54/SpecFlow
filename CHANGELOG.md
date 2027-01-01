@@ -2,6 +2,12 @@
 
 All notable changes to SpecFlow are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## 0.2.0 — 2027-01-01
+
+### Added
+
+- **Create requirements from issue URLs:** **New Requirement** now offers **Write a requirement** (type a description manually) and **Import from GitHub or GitLab issue** (paste a GitHub `https://github.com/<owner>/<repo>/issues/<number>` or GitLab `https://gitlab.com/<group>/<project>/-/issues/<number>` URL to import its title and description as the requirement brief). The source issue URL is stored on the requirement and linked from the Overview card and feature panel. Unsupported, malformed, or inaccessible URLs fail with a clear error before anything is created; optional tokens (`GITHUB_TOKEN`/`GH_TOKEN`, VS Code GitHub sign-in, `GITLAB_TOKEN`/`GL_TOKEN`) unlock private issues and higher rate limits.
+
 ## 0.1.0 — 2026-12-29
 
 First public preview.
@@ -11,7 +17,6 @@ First public preview.
 - SpecFlow activity-bar container with an **Overview** dashboard, a native **Features** tree, and feature detail panels.
 - **Project selector:** click the project name in the Overview header or run **SpecFlow: Select Project** to switch repositories, choose a recent or workspace project, or browse for any git repository on disk. The active project and recent projects are remembered across sessions, and projects do not need to be open as workspace folders.
 - New-requirement wizard that creates one git worktree and branch per requirement, with centralized numbering and a shared registry in `<git-common-dir>/specflow/`.
-- **Create requirements from issue URLs:** **New Requirement** now offers **Write a requirement** (type a description manually) and **Import from GitHub or GitLab issue** (paste a GitHub `https://github.com/<owner>/<repo>/issues/<number>` or GitLab `https://gitlab.com/<group>/<project>/-/issues/<number>` URL to import its title and description as the requirement brief). The source issue URL is stored on the requirement and linked from the Overview card and feature panel. Unsupported, malformed, or inaccessible URLs fail with a clear error before anything is created; optional tokens (`GITHUB_TOKEN`/`GH_TOKEN`, VS Code GitHub sign-in, `GITLAB_TOKEN`/`GL_TOKEN`) unlock private issues and higher rate limits.
 - Stage engine that loads the project's installed spec-kit prompts/skills and runs them through GitHub Copilot models via `vscode.lm` with a sandboxed tool loop.
 - Review gates for Specify → Plan → Tasks (and the optional Clarify, Checklist, Analyze, and Converge stages, plus Constitution and Implement), with approve-and-continue, request changes, re-run, stale propagation, cancel, and auto-commit.
 - Agent tools: `read_file`, `list_files`, `search`, `write_file`, `apply_patch`, `update_tasks`, `run_command` (approval required by default), `git_status`, `git_diff`, `ask_user`, and `stage_complete`.

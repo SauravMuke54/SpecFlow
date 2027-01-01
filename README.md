@@ -4,7 +4,7 @@ Run the [spec-kit](https://github.com/github/spec-kit) workflow as review-gated 
 
 SpecFlow turns a requirement into a reviewed specification, plan, task list, and implementation without leaving VS Code. You stay in control: every requirement gets its own worktree and branch, every stage produces artifacts you can preview inside the extension, and nothing moves to the next stage until you approve it.
 
-> **Status:** 0.1.0 public preview. The Specify → Plan → Tasks flow is the most exercised path; see [Known limitations](#known-limitations) and the [roadmap](docs/ROADMAP.md).
+> **Status:** 0.2.0 public preview. The Specify → Plan → Tasks flow is the most exercised path; see [Known limitations](#known-limitations) and the [roadmap](docs/ROADMAP.md).
 
 Created by [Saurav Muke](https://github.com/SauravMuke54) · [LinkedIn](https://www.linkedin.com/in/saurav-muke-0613b1182/).
 
@@ -50,8 +50,8 @@ Created by [Saurav Muke](https://github.com/SauravMuke54) · [LinkedIn](https://
 
 SpecFlow is not yet published to the VS Code Marketplace. Install a packaged VSIX:
 
-1. Download or build `specflow-0.1.0.vsix`.
-2. In VS Code, open **Extensions**, click the **…** menu, and choose **Install from VSIX…** (or run `code --install-extension specflow-0.1.0.vsix`).
+1. Download or build `specflow-0.2.0.vsix`.
+2. In VS Code, open **Extensions**, click the **…** menu, and choose **Install from VSIX…** (or run `code --install-extension specflow-0.2.0.vsix`).
 3. Reload VS Code if prompted and click the SpecFlow icon in the activity bar.
 
 ### Build from source
@@ -60,7 +60,7 @@ SpecFlow is not yet published to the VS Code Marketplace. Install a packaged VSI
 npm ci
 npm run build       # bundle extension + webview assets into dist/
 npm test            # lint + strict type check + smoke tests
-npm run vsix        # package dist/specflow-0.1.0.vsix
+npm run vsix        # package dist/specflow-0.2.0.vsix
 ```
 
 Press **F5** in VS Code to launch an Extension Development Host with the extension loaded. Open a git repository as a workspace folder (or use **SpecFlow: Select Project**) and click the SpecFlow icon in the activity bar.

@@ -2,7 +2,7 @@
   "name": "specflow",
   "displayName": "SpecFlow for Spec Kit",
   "description": "Run the spec-kit workflow as review-gated stages in VS Code — one git worktree per requirement, powered by GitHub Copilot models.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "mukesaurav",
   "author": {
     "name": "Saurav Muke",
