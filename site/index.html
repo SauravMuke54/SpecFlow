@@ -110,10 +110,10 @@
               models already in your editor.
             </p>
             <div class="hero-actions reveal">
-              <a class="btn btn-primary" href="#install">
-                Install the VSIX
+              <a class="btn btn-primary" href="https://marketplace.visualstudio.com/items?itemName=mukesaurav.specflow" rel="noopener noreferrer" target="_blank" aria-label="Install SpecFlow from the VS Code Marketplace (opens in new tab)">
+                Install from Marketplace
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
+                  <path d="M7 17L17 7M9 7h8v8" />
                 </svg>
               </a>
               <a class="btn btn-ghost" href="#workflow">
@@ -682,14 +682,14 @@
               <span class="kicker">Get started</span>
               <h2>From clone to first spec <span class="serif-accent">in minutes.</span></h2>
               <p>
-                SpecFlow is in public preview at <b>0.2.0</b> and not yet on the VS Code Marketplace. Grab the
-                <span class="mono">specflow-vsix</span> CI artifact, or build the VSIX locally:
+                SpecFlow is in public preview at <b>0.2.0</b> and available on the
+                <a href="https://marketplace.visualstudio.com/items?itemName=mukesaurav.specflow" rel="noopener noreferrer" target="_blank">VS Code Marketplace</a>. Install it directly, or build the VSIX locally:
               </p>
               <ol class="install-steps">
-                <li><span>1</span><div><b>Build and package</b><small>Node.js 20+ and npm</small></div></li>
-                <li><span>2</span><div><b>Install the VSIX</b><small>Extensions → … → Install from VSIX… or the CLI below</small></div></li>
-                <li><span>3</span><div><b>Pick a project</b><small>Open a git repo or click the project name in Overview</small></div></li>
-                <li><span>4</span><div><b>Create a requirement</b><small>Let Specify run, review the artifact, approve the gate</small></div></li>
+                <li><span>1</span><div><b>Install from Marketplace</b><small>Search SpecFlow in Extensions, or run the CLI command below</small></div></li>
+                <li><span>2</span><div><b>Pick a project</b><small>Open a git repo or click the project name in Overview</small></div></li>
+                <li><span>3</span><div><b>Create a requirement</b><small>Describe it or import a GitHub/GitLab issue</small></div></li>
+                <li><span>4</span><div><b>Review and approve</b><small>Let Specify run, review the artifact, approve the gate</small></div></li>
               </ol>
               <div class="install-notes">
                 <span>✓ VS Code 1.100+</span>
@@ -711,17 +711,17 @@
                   <span>Copy</span>
                 </button>
               </div>
-              <pre class="terminal-body mono" id="install-commands"><code><span class="t-prompt">$</span> npm ci
+              <pre class="terminal-body mono" id="install-commands"><code><span class="t-prompt">$</span> code --install-extension mukesaurav.specflow
+
+<span class="t-comment"># or build and install the VSIX from source</span>
+<span class="t-prompt">$</span> npm ci
 <span class="t-prompt">$</span> npm run build
 <span class="t-prompt">$</span> npm run vsix
 
 <span class="t-comment"># installs dist/specflow-0.2.0.vsix</span>
-<span class="t-prompt">$</span> code --install-extension dist/specflow-0.2.0.vsix
-
-<span class="t-comment"># or launch an Extension Development Host</span>
-<span class="t-prompt">$</span> code . <span class="t-comment"># then press F5</span></code></pre>
+<span class="t-prompt">$</span> code --install-extension dist/specflow-0.2.0.vsix</code></pre>
               <div class="terminal-foot">
-                <span>Output: <span class="mono">dist/specflow-0.2.0.vsix</span></span>
+                <span>Marketplace: <span class="mono">mukesaurav.specflow</span></span>
                 <span class="terminal-ok">✓ MIT licensed</span>
               </div>
             </div>
@@ -802,12 +802,12 @@
         <div class="container cta-inner reveal">
           <div>
             <h2>Ready to review your next requirement <span class="serif-accent">one gate at a time?</span></h2>
-            <p>Build the VSIX, open VS Code, and let SpecFlow keep the spec-kit loop on track.</p>
+            <p>Install SpecFlow from the VS Code Marketplace and let it keep the spec-kit loop on track.</p>
           </div>
-          <a class="btn btn-primary" href="#install">
-            Build the VSIX
+          <a class="btn btn-primary" href="https://marketplace.visualstudio.com/items?itemName=mukesaurav.specflow" rel="noopener noreferrer" target="_blank" aria-label="Install SpecFlow from the VS Code Marketplace (opens in new tab)">
+            Install from Marketplace
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" />
+              <path d="M7 17L17 7M9 7h8v8" />
             </svg>
           </a>
         </div>
@@ -836,7 +836,8 @@
           </div>
           <div>
             <h3>Get started</h3>
-            <a href="#install">Install</a>
+            <a href="https://marketplace.visualstudio.com/items?itemName=mukesaurav.specflow" rel="noopener noreferrer" target="_blank" aria-label="SpecFlow on the VS Code Marketplace (opens in new tab)">VS Code Marketplace ↗</a>
+            <a href="#install">Install options</a>
             <a href="#faq">FAQ</a>
             <a href="#top">Back to top</a>
           </div>

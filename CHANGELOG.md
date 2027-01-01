@@ -6,6 +6,7 @@ All notable changes to SpecFlow are documented here. The format follows [Keep a 
 
 ### Changed
 
+- **Marketplace install links:** the README install section and project website now link to the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=mukesaurav.specflow) as the primary install path, with local VSIX builds as the alternative.
 - **Renamed the extension to SpecFlow:** the display name and README title are now **SpecFlow** instead of **SpecFlow for Spec Kit**; the description and docs still make clear it runs the spec-kit workflow.
 
 ### Added
