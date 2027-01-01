@@ -69,7 +69,7 @@ Press **F5** in VS Code to launch an Extension Development Host with the extensi
 
 1. **Select your project** — open a git repository in a trusted VS Code workspace, or click the project name in the Overview header (or run **SpecFlow: Select Project**) to choose any git repository on disk, even with no workspace folder open. SpecFlow remembers the active project and recent projects across sessions.
 2. **Initialize Spec Kit** — if the project is not initialized, click **Initialize Spec Kit** in the Overview banner or run **SpecFlow: Initialize Spec Kit**.
-3. **Create a requirement** — click **New Requirement** (or run **SpecFlow: New Requirement**). Describe the requirement or paste a GitHub or GitLab issue URL, confirm the generated short name, choose a new or existing branch, and select the base branch.
+3. **Create a requirement** — click **New Requirement** (or run **SpecFlow: New Requirement**), then choose **Write a requirement** to describe it manually or **Import from GitHub or GitLab issue** to paste an issue URL. Confirm the generated short name, choose a new or existing branch, and select the base branch.
 4. **Confirm the worktree** — SpecFlow shows the full worktree path before creating anything. The default is `<project-parent>/<project>-worktrees/<NNN>-<slug>`.
 5. **Run Specify** — choose **Start Specify** when prompted. The stage runs with Copilot, writes `specs/<NNN>-<slug>/spec.md`, and stops for review.
 6. **Review and approve** — click an artifact chip (for example `spec.md`) to preview the rendered Markdown, then **Approve & continue** to run Plan, then Tasks, Implement, and Converge. Use **Request changes** to feed feedback back into the same stage.
@@ -79,7 +79,7 @@ Each stage records its start, model, prompt hash, tool calls, file changes, erro
 
 ### Create a requirement from an issue
 
-In **New Requirement**, paste a GitHub or GitLab issue URL instead of typing a description:
+**New Requirement** always offers both ways to start: choose **Write a requirement** to type a description manually, or **Import from GitHub or GitLab issue** to paste one of these URLs (pasting a supported issue URL into the manual description box also imports it):
 
 - GitHub: `https://github.com/<owner>/<repo>/issues/<number>`
 - GitLab: `https://gitlab.com/<group>/<project>/-/issues/<number>` (nested groups are supported)

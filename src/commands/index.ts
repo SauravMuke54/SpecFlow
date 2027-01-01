@@ -351,20 +351,60 @@ export function registerCommands(
 
   register('specflow.newRequirement', async () => {
     const projectRoot = await pickProjectRoot(service, projects, panels);
-    const input = await vscode.window.showInputBox({
-      prompt: 'Describe the requirement or paste a GitHub or GitLab issue URL',
-      placeHolder: 'Add user authentication with email and password — or https://github.com/owner/repo/issues/123',
-      ignoreFocusOut: true,
-    });
+    const sourceChoice = await vscode.window.showQuickPick(
+      [
+        {
+          label: '$(edit) Write a requirement',
+          description: 'Describe the requirement manually',
+          value: 'manual' as const,
+        },
+        {
+          label: '$(link-external) Import from GitHub or GitLab issue',
+          description: 'Paste an issue URL and use its title and description',
+          value: 'issue' as const,
+        },
+      ],
+      { placeHolder: 'How do you want to start the requirement?', ignoreFocusOut: true },
+    );
+    if (!sourceChoice) {
+      return;
+    }
+
+    let input: string | undefined;
+    if (sourceChoice.value === 'issue') {
+      input = await vscode.window.showInputBox({
+        prompt: 'Paste a GitHub or GitLab issue URL',
+        placeHolder: 'https://github.com/owner/repo/issues/123 or https://gitlab.com/group/project/-/issues/123',
+        ignoreFocusOut: true,
+        validateInput: (value) => {
+          if (!value.trim()) {
+            return 'Paste a GitHub or GitLab issue URL.';
+          }
+          try {
+            parseIssueUrl(value);
+            return undefined;
+          } catch (error) {
+            return toErrorMessage(error);
+          }
+        },
+      });
+    } else {
+      input = await vscode.window.showInputBox({
+        prompt: 'Describe the requirement',
+        placeHolder: 'Add user authentication with email and password',
+        ignoreFocusOut: true,
+      });
+    }
     if (!input?.trim()) {
       return;
     }
 
-    let description = input.trim();
+    const rawInput = input.trim();
+    let description = rawInput;
     let suggestedSlug = slugify(description);
     let sourceIssue: FeatureSourceIssue | undefined;
-    if (looksLikeIssueUrl(description)) {
-      const parsed = parseIssueUrl(description);
+    if (sourceChoice.value === 'issue' || looksLikeIssueUrl(rawInput)) {
+      const parsed = parseIssueUrl(rawInput);
       const token = await issueAccessToken(parsed.provider);
       const issue = await vscode.window.withProgress(
         { location: vscode.ProgressLocation.Notification, title: `SpecFlow: loading ${parsed.label}…` },
