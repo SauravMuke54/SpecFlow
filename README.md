@@ -8,7 +8,7 @@ SpecFlow turns a requirement into a reviewed specification, plan, task list, and
 
 Created by [Saurav Muke](https://github.com/SauravMuke54) · [LinkedIn](https://www.linkedin.com/in/saurav-muke-0613b1182/).
 
-[GitHub repository](https://github.com/SauravMuke54/SpecFlow) · [Issues](https://github.com/SauravMuke54/SpecFlow/issues) · [Releases](https://github.com/SauravMuke54/SpecFlow/releases)
+[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=mukesaurav.specflow) · [GitHub repository](https://github.com/SauravMuke54/SpecFlow) · [Issues](https://github.com/SauravMuke54/SpecFlow/issues) · [Releases](https://github.com/SauravMuke54/SpecFlow/releases)
 
 ## Screenshots
 
@@ -50,7 +50,15 @@ Created by [Saurav Muke](https://github.com/SauravMuke54) · [LinkedIn](https://
 
 ## Install
 
-SpecFlow is not yet published to the VS Code Marketplace. Install a packaged VSIX:
+Install **SpecFlow** from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=mukesaurav.specflow), or run:
+
+```bash
+code --install-extension mukesaurav.specflow
+```
+
+Then click the SpecFlow icon in the activity bar.
+
+### Install from a VSIX
 
 1. Download or build `specflow-0.2.0.vsix`.
 2. In VS Code, open **Extensions**, click the **…** menu, and choose **Install from VSIX…** (or run `code --install-extension specflow-0.2.0.vsix`).

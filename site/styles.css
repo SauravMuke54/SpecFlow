@@ -293,6 +293,19 @@ ol {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 }
 
+.nav-cta.nav-github {
+  gap: 6px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface-solid) 70%, transparent);
+  color: var(--text);
+}
+
+.nav-cta.nav-github:hover {
+  border-color: var(--border-strong);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  box-shadow: none;
+}
+
 .theme-toggle {
   display: grid;
   place-items: center;
