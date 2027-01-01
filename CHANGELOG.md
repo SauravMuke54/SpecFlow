@@ -20,6 +20,7 @@ First public preview.
 - VSIX packaging from the command palette, dashboard footer, or `npm run vsix`.
 - Open-source project files: README with screenshots, contributing guide, security policy, code of conduct, changelog, roadmap, CI workflow, issue templates, and Dependabot.
 - Biome lint, formatting, and import-order tooling: `biome.json`, `npm run lint`, `lint:fix`, `format`, `format:check`, CI enforcement, and a recommended VS Code extension.
+- New **Review gate** brand mark: a spec sheet crossing a review gate with an approval check. Includes the monochrome activity-bar icon, website favicon/header/footer mark, a 256px Marketplace icon, and a 1200×630 social preview image with Open Graph/Twitter metadata.
 - Project website in `site/` — a framework-free static landing page with an interactive spec-kit stage explorer, screenshot lightbox, dark/light theme toggle, copy-ready install commands, FAQ, and a GitHub Pages deployment workflow (`pages.yml`). Preview locally with `npm run site:serve`.
 
 ### Fixed
