@@ -1,4 +1,4 @@
-# SpecFlow for Spec Kit
+# SpecFlow
 
 Run the [spec-kit](https://github.com/github/spec-kit) workflow as review-gated stages inside VS Code — one git worktree per requirement, powered by the GitHub Copilot models already available in your editor.
 
@@ -37,7 +37,7 @@ Created by [Saurav Muke](https://github.com/SauravMuke54) · [LinkedIn](https://
 - **Uses your existing Copilot models.** Stage runs go through VS Code's `vscode.lm` Language Model API, so they use the Copilot models already available in your editor. Pick a default model, a per-requirement model, and per-stage overrides.
 - **Your installed spec-kit prompts are the source of truth.** SpecFlow loads the `speckit-*` prompts/skills that `specify init` installed in your project and runs them against the requirement's worktree.
 - **Specs stay inside the extension.** Artifacts open in an in-panel Markdown preview with **Preview** and **Source** tabs, relative links between artifacts, and sanitized rendering — not as regular editor tabs.
-- **Built-in project setup.** **Initialize Spec Kit** detects workspace trust, git, the `specify` CLI, installed spec-kit files, and Copilot models; it offers to install the CLI with `uv` when needed, runs `specify init`, and streams progress to the **SpecFlow Init** output channel.
+- **Built-in project setup.** **Initialize Spec Kit** detects workspace trust, git, the `specify` CLI, `uv`, installed spec-kit files, and Copilot models; after confirmation it offers to install `uv` when missing, installs the CLI with `uv` when needed, runs `specify init`, and streams progress to the **SpecFlow Init** output channel.
 - **Local-first and transparent.** No SpecFlow backend and no telemetry. State and run logs live under `<git-common-dir>/specflow/`.
 
 ## Requirements
@@ -46,7 +46,7 @@ Created by [Saurav Muke](https://github.com/SauravMuke54) · [LinkedIn](https://
 - Git 2.30+ with at least one commit in the target repository.
 - A GitHub Copilot subscription with a language model available to extensions.
 - A project initialized with Spec Kit (`specify init --here --integration copilot`). Use **Initialize Spec Kit** in SpecFlow if it is not set up yet.
-- Optional: [`uv`](https://docs.astral.sh/uv/) so SpecFlow can install the `specify` CLI for you when it is missing.
+- Optional: [`uv`](https://docs.astral.sh/uv/) so SpecFlow can install the `specify` CLI for you when it is missing. If `uv` is also missing, **Initialize Spec Kit** offers to install it with the official installer.
 
 ## Install
 
@@ -171,7 +171,7 @@ All commands are in the **SpecFlow** category:
 | --- | --- |
 | **SpecFlow: Select Project** | Switches the tracked project — choose the current project, a recent/workspace repository, or browse for a git repository on disk. |
 | **SpecFlow: New Requirement** | Creates a worktree and branch for a new requirement from a description or a GitHub/GitLab issue URL, then optionally starts Specify. |
-| **SpecFlow: Initialize Spec Kit** | Checks prerequisites and runs `specify init` in the project (offering to install the CLI with `uv` if needed). |
+| **SpecFlow: Initialize Spec Kit** | Checks prerequisites and runs `specify init` in the project (offering to install `uv` and the CLI when needed). |
 | **SpecFlow: Refresh Features** | Re-reads the registry and reconciles it with git. |
 | **SpecFlow: Reconcile Worktrees** | Removes stale registry entries or imports unregistered worktrees that contain a `specs/` directory. |
 | **SpecFlow: Open Feature** | Opens a requirement's feature panel. |
@@ -229,7 +229,7 @@ The full threat model, reporting process, and known limitations are in [SECURITY
 | --- | --- |
 | No Copilot models listed | Make sure you are signed in to GitHub Copilot in VS Code and that your plan allows extensions to use language models. Run **SpecFlow: Select Model** to refresh. |
 | "Spec Kit is not set up" | Run **Initialize Spec Kit** from the Overview banner. If you prefer to install manually, run `specify init --here --integration copilot` in the project root, then **Refresh Features**. |
-| `specify` CLI not found | Install [`uv`](https://docs.astral.sh/uv/) and retry **Initialize Spec Kit**, or install the CLI yourself with `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git` and ensure `specify` is on `PATH`. |
+| `specify` CLI not found | Retry **Initialize Spec Kit** — SpecFlow offers to install [`uv`](https://docs.astral.sh/uv/) when missing, then installs the CLI. If installation is blocked (network or permissions), install `uv` and the CLI yourself with `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git` and ensure `specify` is on `PATH`. |
 | "Not a git repository" / no workspace folder open | Click the project name in the Overview header or run **SpecFlow: Select Project**, then choose or browse for a git repository. You can use SpecFlow without opening a workspace folder. If you pick a folder inside a repository, SpecFlow resolves the repository root automatically. |
 | "Missing expected artifact(s)" | Open the feature panel and check **Activity** / **SpecFlow: Show Run Log**. Make sure the project's `.specify/` and `.github/skills/speckit-*` files are present (SpecFlow copies missing files into worktrees automatically) and that the model wrote to the fixed `specs/<NNN>-<slug>/` directory. Re-run the stage. |
 | Stage failed or stopped midway | Open the feature panel and check **Activity**, or run **SpecFlow: Show Run Log**. Fix the cause and use **Retry** / **Re-run stage**. |

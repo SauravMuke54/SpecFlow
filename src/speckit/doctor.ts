@@ -47,7 +47,7 @@ function cliDetail(cli: CliInfo): string {
   if (cli.uvAvailable) {
     return `Not installed. SpecFlow can install it with uv (${UV_INSTALL_HINT}).`;
   }
-  return `Install uv (https://docs.astral.sh/uv/), then run: ${UV_INSTALL_HINT}`;
+  return `Not installed. SpecFlow can install uv (https://docs.astral.sh/uv/) and then run: ${UV_INSTALL_HINT}`;
 }
 
 export async function doctor(input: DoctorInput): Promise<DoctorReport> {
@@ -94,12 +94,12 @@ export async function doctor(input: DoctorInput): Promise<DoctorReport> {
     },
   ];
 
-  // The CLI can be installed with uv when it is missing, so uv is enough to proceed.
-  const cliReady = cli.cliAvailable || cli.uvAvailable;
+  // SpecFlow can install uv (when missing), then use it to install the CLI, so
+  // workspace trust and a git repository are the only hard prerequisites.
   return {
     checks,
     initialized: speckitOk && layout,
-    canInitialize: input.trusted && gitOk && cliReady,
+    canInitialize: input.trusted && gitOk,
     cliAvailable: cli.cliAvailable,
     uvAvailable: cli.uvAvailable,
   };

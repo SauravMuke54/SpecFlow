@@ -74,9 +74,10 @@ Treat approving a command exactly like running it in your own terminal. Prefer t
 
 Setup runs only in a trusted git workspace, after a modal confirmation that shows what will happen.
 
-- If the `specify` CLI is missing, SpecFlow runs `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git` with `uv` from `PATH`.
-- It then runs `specify init --here --force --non-interactive --integration copilot` in the project root.
-- Commands are spawned directly without a shell. `--force` overwrites spec-kit command files in the project — the same effect as running `specify init` yourself.
+- If both the `specify` CLI and `uv` are missing, after confirmation SpecFlow installs `uv` with the official installer shown in the dialog: `curl -LsSf https://astral.sh/uv/install.sh | sh` on macOS/Linux or `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://astral.sh/uv/install.ps1 | iex"` on Windows. The installer runs through the platform shell because it is a script from astral.sh; install `uv` yourself if you prefer not to run it.
+- If the `specify` CLI is missing, SpecFlow runs `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git` with the resolved `uv` executable.
+- It then runs `specify init --here --force --non-interactive --integration copilot` in the project root. Apart from the uv installer script above, commands are spawned directly without a shell. `--force` overwrites spec-kit command files in the project — the same effect as running `specify init` yourself.
+- If the `specify` CLI is already installed, `uv` is not required and is not installed.
 
 ### Development-only actions
 
@@ -93,7 +94,7 @@ Runtime dependencies (`marked`, `dompurify`) are bundled into the webview assets
 - **Time-of-check/time-of-use.** Sandbox paths are checked immediately before access. A concurrent local process that swaps a path for a symlink in that window is out of scope for a VS Code extension.
 - **Model output is not verified as safe.** Review generated specs, plans, tasks, and code before approving a stage or merging a branch.
 - **Run logs are plain local files.** They may contain repository content the agent read, including secrets from files that were not blocked. Do not commit `<git-common-dir>/specflow/` (it lives outside the worktree) and review logs before sharing.
-- **Spec Kit CLI installation fetches from GitHub.** The `uv tool install` path pulls `spec-kit` from its upstream git repository, trusting that repository and `uv`. If you prefer to control installation, install the CLI yourself; SpecFlow will use the `specify` already on `PATH`.
+- **Setup downloads tools.** Installing `uv` downloads and runs the official installer script from astral.sh, which places `uv` under your user directory (`~/.local/bin` by default). The `uv tool install` path then pulls `spec-kit` from its upstream git repository, trusting that repository and `uv`. If you prefer to control installation, install `uv` and the CLI yourself; SpecFlow will use the `specify` already on `PATH`.
 
 ## Hardening checklist
 

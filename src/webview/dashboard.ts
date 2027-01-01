@@ -280,7 +280,7 @@ function render(): void {
                 <span class="setup-icon">${ICONS.layers}</span>
                 <div class="setup-copy">
                   <strong>Spec Kit isn't set up yet</strong>
-                  <span>Initialize it to run Specify → Plan → Tasks stages. SpecFlow installs the CLI with <span class="mono">uv</span> if needed.</span>
+                  <span>Initialize it to run Specify → Plan → Tasks stages. SpecFlow installs <span class="mono">uv</span> and the CLI if needed.</span>
                 </div>
               </div>
               <button class="btn btn-primary btn-sm setup-btn" data-action="initProject">${ICONS.layers}<span>Initialize Spec Kit</span></button>

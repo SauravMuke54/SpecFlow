@@ -15,9 +15,10 @@ const { buildStagePrompt } = require('../out/speckit/promptBuilder.js');
 const { locateSpecKit } = require('../out/speckit/locator.js');
 const { validateArtifacts } = require('../out/stages/gates.js');
 const { STAGE_DEFINITIONS } = require('../out/stages/definitions.js');
+const { uvInstallCommand } = require('../out/speckit/cli.js');
 const { doctor } = require('../out/speckit/doctor.js');
 const { isSpecKitInstalled } = require('../out/speckit/locator.js');
-const { runSpecKitInit } = require('../out/speckit/setup.js');
+const { SpecKitSetupError, runSpecKitInit } = require('../out/speckit/setup.js');
 const { provisionSpecKit } = require('../out/speckit/provision.js');
 const { commandEnvironment } = require('../out/agent/commandEnv.js');
 const { addRecentProject } = require('../out/state/projectList.js');
@@ -781,8 +782,10 @@ test('doctor allows initialization through uv when the specify CLI is missing', 
     modelAvailable: true,
     cli: { cliAvailable: false, uvAvailable: false },
   });
-  assert.equal(withoutUv.canInitialize, false);
-  assert.match(withoutUv.checks.find((check) => check.id === 'cli').detail, /uv tool install/);
+  assert.equal(withoutUv.canInitialize, true);
+  const withoutUvDetail = withoutUv.checks.find((check) => check.id === 'cli').detail;
+  assert.match(withoutUvDetail, /can install uv/);
+  assert.match(withoutUvDetail, /uv tool install/);
 
   const untrusted = await doctor({
     projectRoot: repo,
@@ -825,7 +828,18 @@ test('spec-kit init runs non-interactively and reports detected command files', 
     const lines = [];
     const channel = { appendLine: (line) => lines.push(line) };
     const token = { isCancellationRequested: false, onCancellationRequested: () => ({ dispose() {} }) };
-    await runSpecKitInit({ projectRoot: repo, cliAvailable: true, channel, token });
+    let installUvCalls = 0;
+    await runSpecKitInit({
+      projectRoot: repo,
+      cliAvailable: true,
+      channel,
+      token,
+      installUv: async () => {
+        installUvCalls += 1;
+        throw new Error('uv should not be installed when the specify CLI is already available');
+      },
+    });
+    assert.equal(installUvCalls, 0);
 
     const args = fs.readFileSync(path.join(repo, '.fake-init-args'), 'utf8').trim().split('\n');
     assert.deepEqual(args, ['init', '--here', '--force', '--non-interactive', '--integration', 'copilot']);
@@ -834,6 +848,224 @@ test('spec-kit init runs non-interactively and reports detected command files', 
     assert.equal(await isSpecKitInstalled(repo), true);
   } finally {
     process.env.PATH = previousPath;
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('selects the official uv installer command per platform', () => {
+  const unix = uvInstallCommand('darwin');
+  assert.equal(unix.command, 'sh');
+  assert.deepEqual(unix.args, ['-c', 'curl -LsSf https://astral.sh/uv/install.sh | sh']);
+  assert.equal(unix.display, 'curl -LsSf https://astral.sh/uv/install.sh | sh');
+
+  const windows = uvInstallCommand('win32');
+  assert.equal(windows.command, 'powershell');
+  assert.match(windows.args.join(' '), /irm https:\/\/astral\.sh\/uv\/install\.ps1 \| iex/);
+  assert.match(windows.display, /^powershell -NoProfile -ExecutionPolicy Bypass -Command/);
+});
+
+function isolateSpecKitEnv(root) {
+  const bin = path.join(root, 'bin');
+  const uvBin = path.join(root, 'uv-bin');
+  const toolBin = path.join(root, 'tool-bin');
+  const home = path.join(root, 'home');
+  for (const dir of [bin, uvBin, toolBin, home]) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+  const saved = {};
+  const values = {
+    PATH: `${bin}${path.delimiter}/usr/bin${path.delimiter}/bin`,
+    HOME: home,
+    UV_INSTALL_DIR: uvBin,
+    UV_TOOL_BIN_DIR: toolBin,
+    XDG_BIN_HOME: uvBin,
+  };
+  for (const [key, value] of Object.entries(values)) {
+    saved[key] = process.env[key];
+    process.env[key] = value;
+  }
+  return {
+    bin,
+    uvBin,
+    toolBin,
+    restore() {
+      for (const [key, value] of Object.entries(saved)) {
+        if (value === undefined) {
+          delete process.env[key];
+        } else {
+          process.env[key] = value;
+        }
+      }
+    },
+  };
+}
+
+test('spec-kit init installs uv when missing, then the CLI and project files', {
+  skip: process.platform === 'win32',
+}, async () => {
+  const { root, repo } = makeRepo();
+  fs.rmSync(path.join(repo, '.specify'), { recursive: true, force: true });
+  const env = isolateSpecKitEnv(root);
+  const token = { isCancellationRequested: false, onCancellationRequested: () => ({ dispose() {} }) };
+  try {
+    const specArgsPath = path.join(root, 'fake-uv-args');
+    const fakeUvTemplate = path.join(root, 'uv.template');
+    fs.writeFileSync(
+      fakeUvTemplate,
+      [
+        '#!/bin/sh',
+        'if [ "$1" = "--version" ]; then echo "uv 9.9.9-test"; exit 0; fi',
+        `printf "%s\\n" "$@" > "${specArgsPath}"`,
+        'if [ "$1" = "tool" ] && [ "$2" = "install" ]; then',
+        `  cp "${path.join(root, 'specify.template')}" "$UV_TOOL_BIN_DIR/specify"`,
+        '  chmod +x "$UV_TOOL_BIN_DIR/specify"',
+        '  exit 0',
+        'fi',
+        'exit 2',
+        '',
+      ].join('\n'),
+      { mode: 0o755 },
+    );
+    fs.writeFileSync(
+      path.join(root, 'specify.template'),
+      [
+        '#!/bin/sh',
+        'if [ "$1" = "--version" ]; then echo "specify 9.9.9-test"; exit 0; fi',
+        'if [ "$1" = "init" ]; then',
+        '  mkdir -p .github/skills/speckit-specify .specify',
+        '  printf "%s\\n" "$@" > .fake-init-args',
+        '  echo "# fake" > .github/skills/speckit-specify/SKILL.md',
+        '  exit 0',
+        'fi',
+        'exit 2',
+        '',
+      ].join('\n'),
+      { mode: 0o755 },
+    );
+
+    let installUvCalls = 0;
+    const lines = [];
+    const channel = { appendLine: (line) => lines.push(line) };
+    await runSpecKitInit({
+      projectRoot: repo,
+      cliAvailable: false,
+      channel,
+      token,
+      installUv: async () => {
+        installUvCalls += 1;
+        fs.copyFileSync(fakeUvTemplate, path.join(env.uvBin, 'uv'));
+        fs.chmodSync(path.join(env.uvBin, 'uv'), 0o755);
+        return { code: 0, signal: null, cancelled: false, output: ['installed uv'] };
+      },
+    });
+
+    assert.equal(installUvCalls, 1);
+    assert.deepEqual(fs.readFileSync(specArgsPath, 'utf8').trim().split('\n'), [
+      'tool',
+      'install',
+      'specify-cli',
+      '--from',
+      'git+https://github.com/github/spec-kit.git',
+    ]);
+    assert.deepEqual(fs.readFileSync(path.join(repo, '.fake-init-args'), 'utf8').trim().split('\n'), [
+      'init',
+      '--here',
+      '--force',
+      '--non-interactive',
+      '--integration',
+      'copilot',
+    ]);
+    assert.ok(lines.some((line) => line.includes('uv was not found')));
+    assert.ok(lines.some((line) => line.includes('uv installed (uv 9.9.9-test)')));
+    assert.ok(lines.some((line) => line.includes('Spec Kit CLI installed')));
+    assert.ok(lines.some((line) => line.includes('finished successfully')));
+    assert.equal(await isSpecKitInstalled(repo), true);
+  } finally {
+    env.restore();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('spec-kit setup reports uv installer failures and cancellation clearly', {
+  skip: process.platform === 'win32',
+}, async () => {
+  const { root, repo } = makeRepo();
+  fs.rmSync(path.join(repo, '.specify'), { recursive: true, force: true });
+  const env = isolateSpecKitEnv(root);
+  const channel = { appendLine() {} };
+  const token = { isCancellationRequested: false, onCancellationRequested: () => ({ dispose() {} }) };
+  const runWithInstaller = (installUv) =>
+    runSpecKitInit({ projectRoot: repo, cliAvailable: false, channel, token, installUv });
+  try {
+    await assert.rejects(
+      () => runWithInstaller(async () => ({ code: null, signal: 'SIGTERM', cancelled: true, output: [] })),
+      (error) => error instanceof SpecKitSetupError && /uv installation was cancelled/.test(error.message),
+    );
+    await assert.rejects(
+      () => runWithInstaller(async () => ({ code: 1, signal: null, cancelled: false, output: ['network down'] })),
+      (error) =>
+        error instanceof SpecKitSetupError &&
+        /Installing uv failed \(exit code 1\)/.test(error.message) &&
+        /network down/.test(error.message),
+    );
+    await assert.rejects(
+      () => runWithInstaller(async () => ({ code: 0, signal: null, cancelled: false, output: [] })),
+      (error) =>
+        error instanceof SpecKitSetupError && /uv installation finished, but uv could not be found/.test(error.message),
+    );
+    await assert.rejects(
+      () =>
+        runWithInstaller(async () => {
+          throw new Error('spawn sh ENOENT');
+        }),
+      (error) =>
+        error instanceof SpecKitSetupError && /Could not start the uv installer: spawn sh ENOENT/.test(error.message),
+    );
+  } finally {
+    env.restore();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('spec-kit setup reports Spec Kit CLI installation failures clearly', {
+  skip: process.platform === 'win32',
+}, async () => {
+  const { root, repo } = makeRepo();
+  fs.rmSync(path.join(repo, '.specify'), { recursive: true, force: true });
+  const env = isolateSpecKitEnv(root);
+  const channel = { appendLine() {} };
+  const token = { isCancellationRequested: false, onCancellationRequested: () => ({ dispose() {} }) };
+  try {
+    fs.writeFileSync(
+      path.join(env.uvBin, 'uv'),
+      [
+        '#!/bin/sh',
+        'if [ "$1" = "--version" ]; then echo "uv 9.9.9-test"; exit 0; fi',
+        'echo "network down"',
+        'exit 1',
+        '',
+      ].join('\n'),
+      { mode: 0o755 },
+    );
+    await assert.rejects(
+      () =>
+        runSpecKitInit({
+          projectRoot: repo,
+          cliAvailable: false,
+          channel,
+          token,
+          installUv: async () => {
+            throw new Error('uv was already available, installer should not run');
+          },
+        }),
+      (error) =>
+        error instanceof SpecKitSetupError &&
+        /Installing the Spec Kit CLI failed \(exit code 1\)/.test(error.message) &&
+        /network down/.test(error.message),
+    );
+    assert.equal(fs.existsSync(path.join(repo, '.fake-init-args')), false);
+  } finally {
+    env.restore();
     fs.rmSync(root, { recursive: true, force: true });
   }
 });

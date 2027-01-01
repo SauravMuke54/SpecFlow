@@ -2,6 +2,16 @@
 
 All notable changes to SpecFlow are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- **Renamed the extension to SpecFlow:** the display name and README title are now **SpecFlow** instead of **SpecFlow for Spec Kit**; the description and docs still make clear it runs the spec-kit workflow.
+
+### Added
+
+- **Install `uv` during Spec Kit setup:** when both the `specify` CLI and `uv` are missing, **Initialize Spec Kit** now offers to install `uv` with the official installer after confirmation, then installs the Spec Kit CLI and initializes the project. uv/CLI installation failures and cancellation show clear messages, and an already-installed `specify` CLI does not require `uv`.
+
 ## 0.2.0 — 2027-01-01
 
 ### Added

@@ -11,6 +11,7 @@ import {
   parseIssueUrl,
 } from '../issues/issueSource';
 import type { SpecFlowService } from '../orchestrator/service';
+import { INIT_HINT, UV_INSTALL_HINT, uvInstallCommand } from '../speckit/cli';
 import { type DoctorReport, doctor } from '../speckit/doctor';
 import { isSpecKitInstalled } from '../speckit/locator';
 import { runSpecKitInit } from '../speckit/setup';
@@ -271,16 +272,51 @@ async function buildVsix(context: vscode.ExtensionContext): Promise<void> {
   }
 }
 
+interface SpecKitSetupPlan {
+  needsCli: boolean;
+  actionLabel: string;
+  detail: string;
+}
+
+function setupPlan(report: Pick<DoctorReport, 'cliAvailable' | 'uvAvailable'>): SpecKitSetupPlan {
+  const needsCli = !report.cliAvailable;
+  const needsUv = needsCli && !report.uvAvailable;
+  const actionLabel = needsUv ? 'Install uv & Initialize' : needsCli ? 'Install & Initialize' : 'Initialize';
+  const lines: string[] = [];
+  if (needsUv) {
+    lines.push(
+      'uv was not found. SpecFlow will install uv from https://docs.astral.sh/uv/ with:',
+      `  ${uvInstallCommand().display}`,
+      'Then it will run:',
+      `  ${UV_INSTALL_HINT}`,
+      `  ${INIT_HINT}`,
+    );
+  } else if (needsCli) {
+    lines.push('The Spec Kit CLI is not installed yet. SpecFlow will run:', `  ${UV_INSTALL_HINT}`, `  ${INIT_HINT}`);
+  } else {
+    lines.push(`This runs: ${INIT_HINT}`);
+  }
+  return { needsCli, actionLabel, detail: lines.join('\n') };
+}
+
+async function confirmSpecKitSetup(
+  projectRoot: string,
+  report: Pick<DoctorReport, 'cliAvailable' | 'uvAvailable'>,
+): Promise<boolean> {
+  const plan = setupPlan(report);
+  const confirm = await vscode.window.showWarningMessage(
+    `Initialize Spec Kit in ${projectRoot}?`,
+    { modal: true, detail: plan.detail },
+    plan.actionLabel,
+  );
+  return confirm === plan.actionLabel;
+}
+
 async function initializeSpecKit(
   service: SpecFlowService,
   projectRoot: string,
-  report: Pick<DoctorReport, 'cliAvailable' | 'uvAvailable'>,
+  report: Pick<DoctorReport, 'cliAvailable'>,
 ): Promise<void> {
-  if (!report.cliAvailable && !report.uvAvailable) {
-    throw new Error(
-      'The Spec Kit CLI is not installed and uv was not found. Install uv (https://docs.astral.sh/uv/), then run: uv tool install specify-cli --from git+https://github.com/github/spec-kit.git',
-    );
-  }
   const channel = vscode.window.createOutputChannel('SpecFlow Init');
   channel.show(true);
   try {
@@ -514,6 +550,10 @@ export function registerCommands(
         'Open Spec Kit files',
       );
       if (action === 'Re-run init') {
+        const plan = setupPlan(report);
+        if (plan.needsCli && !(await confirmSpecKitSetup(projectRoot, report))) {
+          return;
+        }
         await initializeSpecKit(service, projectRoot, report);
       } else if (action === 'Open Spec Kit files') {
         await vscode.commands.executeCommand('revealInExplorer', vscode.Uri.file(path.join(projectRoot, '.specify')));
@@ -521,10 +561,7 @@ export function registerCommands(
       return;
     }
 
-    const blocking = report.checks.filter(
-      (check) =>
-        !check.ok && (check.id === 'trust' || check.id === 'git' || (check.id === 'cli' && !report.uvAvailable)),
-    );
+    const blocking = report.checks.filter((check) => !check.ok && (check.id === 'trust' || check.id === 'git'));
     if (!report.canInitialize || blocking.length > 0) {
       const detail = blocking.map((check) => `• ${check.label}: ${check.detail}`).join('\n');
       void vscode.window.showErrorMessage(`SpecFlow cannot initialize Spec Kit here.\n\n${detail}`);
@@ -538,21 +575,7 @@ export function registerCommands(
       );
     }
 
-    const needsInstall = !report.cliAvailable;
-    const actionLabel = needsInstall ? 'Install & Initialize' : 'Initialize';
-    const detail = needsInstall
-      ? [
-          'The Spec Kit CLI is not installed yet. SpecFlow will run:',
-          '  uv tool install specify-cli --from git+https://github.com/github/spec-kit.git',
-          '  specify init --here --force --non-interactive --integration copilot',
-        ].join('\n')
-      : 'This runs: specify init --here --force --non-interactive --integration copilot';
-    const confirm = await vscode.window.showWarningMessage(
-      `Initialize Spec Kit in ${projectRoot}?`,
-      { modal: true, detail },
-      actionLabel,
-    );
-    if (confirm !== actionLabel) {
+    if (!(await confirmSpecKitSetup(projectRoot, report))) {
       return;
     }
     await initializeSpecKit(service, projectRoot, report);
