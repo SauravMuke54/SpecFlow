@@ -27,6 +27,17 @@ export const STAGE_ORDER: StageId[] = [
 export type StageStatus =
   'pending' | 'running' | 'awaiting_review' | 'approved' | 'changes_requested' | 'stale' | 'failed' | 'cancelled';
 
+export type IssueProvider = 'github' | 'gitlab';
+
+export interface FeatureSourceIssue {
+  provider: IssueProvider;
+  /** Canonical issue URL on github.com or gitlab.com. */
+  url: string;
+  /** Repository (`owner/repo`) or project (`group/project`) path. */
+  projectPath: string;
+  number: number;
+}
+
 export interface StageState {
   status: StageStatus;
   artifactHashes: Record<string, string>;
@@ -48,6 +59,8 @@ export interface FeatureRecord {
   baseSha: string;
   worktreePath: string;
   specDir: string;
+  /** Issue this requirement was imported from, when created from a GitHub or GitLab issue URL. */
+  sourceIssue?: FeatureSourceIssue;
   status: 'active' | 'done' | 'archived';
   /** Set by reconciliation when the registered worktree is gone. */
   worktreeMissing?: boolean;
@@ -93,6 +106,7 @@ export interface FeatureCreateInput {
   worktreePath: string;
   specDir: string;
   number: number;
+  sourceIssue?: FeatureSourceIssue;
 }
 
 export function emptyStages(): Record<StageId, StageState> {

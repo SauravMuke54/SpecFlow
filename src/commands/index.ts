@@ -3,12 +3,19 @@ import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { currentBranch, isGitRepo, primaryWorktreeRoot } from '../git/gitCli';
+import {
+  featureSourceFromIssue,
+  fetchIssue,
+  formatIssueBrief,
+  looksLikeIssueUrl,
+  parseIssueUrl,
+} from '../issues/issueSource';
 import type { SpecFlowService } from '../orchestrator/service';
 import { type DoctorReport, doctor } from '../speckit/doctor';
 import { isSpecKitInstalled } from '../speckit/locator';
 import { runSpecKitInit } from '../speckit/setup';
 import type { ProjectStore } from '../state/projects';
-import type { FeatureRecord } from '../types';
+import type { FeatureRecord, FeatureSourceIssue, IssueProvider } from '../types';
 import type { FeaturePanels } from '../ui/featurePanel';
 import type { FeaturesTreeProvider } from '../ui/tree';
 import { toErrorMessage } from '../util/errors';
@@ -25,6 +32,30 @@ function slugify(text: string): string {
     .filter((word) => word.length > 2)
     .slice(0, 4);
   return words.join('-') || 'feature';
+}
+
+/**
+ * Resolves an optional access token for private issues. Environment variables
+ * win so users can point SpecFlow at a specific account; otherwise reuse an
+ * existing VS Code GitHub session without prompting.
+ */
+async function issueAccessToken(provider: IssueProvider): Promise<string | undefined> {
+  if (provider === 'github') {
+    const envToken = process.env.GITHUB_TOKEN?.trim() || process.env.GH_TOKEN?.trim();
+    if (envToken) {
+      return envToken;
+    }
+    try {
+      const session = await vscode.authentication.getSession('github', ['repo'], {
+        createIfNone: false,
+        silent: true,
+      });
+      return session?.accessToken;
+    } catch {
+      return undefined;
+    }
+  }
+  return process.env.GITLAB_TOKEN?.trim() || process.env.GL_TOKEN?.trim() || undefined;
 }
 
 async function repoRootOrUndefined(candidate: string): Promise<string | undefined> {
@@ -320,17 +351,35 @@ export function registerCommands(
 
   register('specflow.newRequirement', async () => {
     const projectRoot = await pickProjectRoot(service, projects, panels);
-    const description = await vscode.window.showInputBox({
-      prompt: 'Describe the requirement',
-      placeHolder: 'Add user authentication with email and password',
+    const input = await vscode.window.showInputBox({
+      prompt: 'Describe the requirement or paste a GitHub or GitLab issue URL',
+      placeHolder: 'Add user authentication with email and password — or https://github.com/owner/repo/issues/123',
       ignoreFocusOut: true,
     });
-    if (!description) {
+    if (!input?.trim()) {
       return;
     }
+
+    let description = input.trim();
+    let suggestedSlug = slugify(description);
+    let sourceIssue: FeatureSourceIssue | undefined;
+    if (looksLikeIssueUrl(description)) {
+      const parsed = parseIssueUrl(description);
+      const token = await issueAccessToken(parsed.provider);
+      const issue = await vscode.window.withProgress(
+        { location: vscode.ProgressLocation.Notification, title: `SpecFlow: loading ${parsed.label}…` },
+        () => fetchIssue(parsed, { token }),
+      );
+      description = formatIssueBrief(issue);
+      suggestedSlug = slugify(issue.title);
+      sourceIssue = featureSourceFromIssue(issue);
+    }
+
     const slug = await vscode.window.showInputBox({
-      prompt: 'Short name for the spec directory',
-      value: slugify(description),
+      prompt: sourceIssue
+        ? 'Short name for the spec directory (from the linked issue)'
+        : 'Short name for the spec directory',
+      value: suggestedSlug,
       ignoreFocusOut: true,
     });
     if (!slug) {
@@ -398,6 +447,7 @@ export function registerCommands(
       branch,
       baseRef,
       attachExisting: mode.value,
+      sourceIssue,
     });
     const start = await vscode.window.showInformationMessage(
       `Worktree ready for ${feature.branch}. Start the Specify stage?`,

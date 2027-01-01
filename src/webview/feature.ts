@@ -19,6 +19,7 @@ import {
   ICONS,
   pillHtml,
   showToast,
+  sourceIssueLabel,
   statusLabel,
   statusTone,
   type Tone,
@@ -692,6 +693,10 @@ function render(): void {
     );
   }
   const banner = banners.join('');
+  const source = feature.sourceIssue;
+  const sourceChip = source
+    ? `<a class="chip chip-link" href="${escapeHtml(source.url)}" data-external-link target="_blank" rel="noreferrer" title="Source issue: ${escapeHtml(source.url)}">${ICONS.external}<span class="truncate">${escapeHtml(sourceIssueLabel(source))}</span></a>`
+    : '';
 
   root.innerHTML = `
     <div class="feature">
@@ -704,6 +709,7 @@ function render(): void {
         <h1>${escapeHtml(feature.title)}</h1>
         <p class="hero-desc">${escapeHtml(feature.description)}</p>
         <div class="meta-row">
+          ${sourceChip}
           <span class="chip mono" title="Branch">${ICONS.branch}<span class="truncate">${escapeHtml(feature.branch)}</span></span>
           <span class="chip" title="Base ref">from <span class="mono">${escapeHtml(feature.baseRef)}</span></span>
           <span class="chip mono" title="${escapeHtml(feature.worktreePath)}">${ICONS.folder}<span class="truncate">${escapeHtml(feature.worktreePath)}</span></span>
@@ -785,6 +791,16 @@ function handleClick(event: MouseEvent): void {
     if (anchor) {
       event.preventDefault();
       handlePreviewLink(anchor.getAttribute('href') ?? '');
+    }
+    return;
+  }
+
+  const externalLink = target.closest<HTMLAnchorElement>('a[data-external-link]');
+  if (externalLink) {
+    event.preventDefault();
+    const href = externalLink.getAttribute('href')?.trim() ?? '';
+    if (/^https?:\/\//i.test(href)) {
+      post({ type: 'openExternal', href });
     }
     return;
   }

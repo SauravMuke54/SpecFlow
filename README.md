@@ -69,13 +69,22 @@ Press **F5** in VS Code to launch an Extension Development Host with the extensi
 
 1. **Select your project** — open a git repository in a trusted VS Code workspace, or click the project name in the Overview header (or run **SpecFlow: Select Project**) to choose any git repository on disk, even with no workspace folder open. SpecFlow remembers the active project and recent projects across sessions.
 2. **Initialize Spec Kit** — if the project is not initialized, click **Initialize Spec Kit** in the Overview banner or run **SpecFlow: Initialize Spec Kit**.
-3. **Create a requirement** — click **New Requirement** (or run **SpecFlow: New Requirement**). Describe the requirement, confirm the generated short name, choose a new or existing branch, and select the base branch.
+3. **Create a requirement** — click **New Requirement** (or run **SpecFlow: New Requirement**). Describe the requirement or paste a GitHub or GitLab issue URL, confirm the generated short name, choose a new or existing branch, and select the base branch.
 4. **Confirm the worktree** — SpecFlow shows the full worktree path before creating anything. The default is `<project-parent>/<project>-worktrees/<NNN>-<slug>`.
 5. **Run Specify** — choose **Start Specify** when prompted. The stage runs with Copilot, writes `specs/<NNN>-<slug>/spec.md`, and stops for review.
 6. **Review and approve** — click an artifact chip (for example `spec.md`) to preview the rendered Markdown, then **Approve & continue** to run Plan, then Tasks, Implement, and Converge. Use **Request changes** to feed feedback back into the same stage.
 7. **Inspect or clean up** — use **View changes** to review commits and diffs for the requirement, or the delete button to remove the requirement and its worktree when it is no longer needed.
 
 Each stage records its start, model, prompt hash, tool calls, file changes, errors, and review events under `<git-common-dir>/specflow/features/<id>/runs/`. The feature panel's **Activity** section lets you switch between earlier runs, and **SpecFlow: Show Run Log** opens the latest raw run log in an editor.
+
+### Create a requirement from an issue
+
+In **New Requirement**, paste a GitHub or GitLab issue URL instead of typing a description:
+
+- GitHub: `https://github.com/<owner>/<repo>/issues/<number>`
+- GitLab: `https://gitlab.com/<group>/<project>/-/issues/<number>` (nested groups are supported)
+
+SpecFlow retrieves the issue title and description, uses them as the requirement brief and suggested short name, and stores the source issue URL with the requirement. The link appears on the Overview card and in the feature panel so you can revisit the issue. Public issues work without credentials. For private issues or higher API rate limits, set `GITHUB_TOKEN` or `GH_TOKEN` (SpecFlow also reuses an existing VS Code GitHub sign-in) and `GITLAB_TOKEN` or `GL_TOKEN` in the extension host environment. Unsupported, malformed, or inaccessible URLs are rejected with a specific error before anything is created.
 
 ## Interface overview
 
@@ -159,7 +168,7 @@ All commands are in the **SpecFlow** category:
 | Command | What it does |
 | --- | --- |
 | **SpecFlow: Select Project** | Switches the tracked project — choose the current project, a recent/workspace repository, or browse for a git repository on disk. |
-| **SpecFlow: New Requirement** | Creates a worktree and branch for a new requirement, then optionally starts Specify. |
+| **SpecFlow: New Requirement** | Creates a worktree and branch for a new requirement from a description or a GitHub/GitLab issue URL, then optionally starts Specify. |
 | **SpecFlow: Initialize Spec Kit** | Checks prerequisites and runs `specify init` in the project (offering to install the CLI with `uv` if needed). |
 | **SpecFlow: Refresh Features** | Re-reads the registry and reconciles it with git. |
 | **SpecFlow: Reconcile Worktrees** | Removes stale registry entries or imports unregistered worktrees that contain a `specs/` directory. |

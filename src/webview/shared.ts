@@ -1,4 +1,4 @@
-import type { StageStatus } from '../types';
+import type { FeatureSourceIssue, StageStatus } from '../types';
 
 declare global {
   function acquireVsCodeApi<T = unknown>(): {
@@ -84,6 +84,10 @@ export const BRAND_LOGO = `<svg width="20" height="20" viewBox="0 0 24 24" fill=
   <path d="M9 9h4M9 13h4" />
   <circle cx="20" cy="6" r="2" />
 </svg>`;
+
+export function sourceIssueLabel(source: FeatureSourceIssue): string {
+  return `${source.provider === 'github' ? 'GitHub' : 'GitLab'} · ${source.projectPath}#${source.number}`;
+}
 
 export function statusLabel(status: StageStatus): string {
   switch (status) {

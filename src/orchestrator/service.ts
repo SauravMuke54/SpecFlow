@@ -28,7 +28,7 @@ import { nextRequiredStage } from '../stages/flow';
 import { validateArtifacts } from '../stages/gates';
 import { Registry } from '../state/registry';
 import { RunStore } from '../state/runStore';
-import type { FeatureCreateInput, FeatureRecord, RunEvent, StageId } from '../types';
+import type { FeatureCreateInput, FeatureRecord, FeatureSourceIssue, RunEvent, StageId } from '../types';
 import type { ArtifactPreview, FeatureChangesPayload } from '../ui/messages';
 import { KeyedMutex } from '../util/lock';
 import type { Logger } from '../util/logger';
@@ -41,6 +41,7 @@ export interface CreateFeatureInput {
   branch: string;
   baseRef: string;
   attachExisting?: boolean;
+  sourceIssue?: FeatureSourceIssue;
 }
 
 function config() {
@@ -403,6 +404,7 @@ export class SpecFlowService {
       worktreePath,
       specDir,
       number: Number(prefix),
+      sourceIssue: input.sourceIssue,
     };
     const model = await this.modelClient.select();
     const feature = await this.registry.addFeature(createInput, model.id);

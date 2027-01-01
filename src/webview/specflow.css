@@ -623,6 +623,32 @@ code,
   font-size: 10.5px;
 }
 
+.source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 10.5px;
+  color: var(--vscode-textLink-foreground, #3794ff);
+  text-decoration: none;
+}
+
+.source-link:hover {
+  text-decoration: underline;
+}
+
+.source-link svg {
+  flex: none;
+  opacity: 0.8;
+}
+
+.source-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .pipeline {
   display: flex;
   gap: 3px;
@@ -998,6 +1024,16 @@ body.view-feature .toast {
 
 .chip svg {
   opacity: 0.8;
+}
+
+.chip-link {
+  color: var(--vscode-textLink-foreground, #3794ff);
+  text-decoration: none;
+}
+
+.chip-link:hover {
+  border-color: var(--vscode-focusBorder, #007fd4);
+  text-decoration: underline;
 }
 
 .hero-actions {

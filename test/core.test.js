@@ -24,6 +24,14 @@ const { addRecentProject } = require('../out/state/projectList.js');
 const { assertSpecPathAllowed } = require('../out/agent/specPaths.js');
 const { recoverMisplacedSpecArtifacts } = require('../out/stages/artifacts.js');
 const { collectFeatureChanges } = require('../out/git/changes.js');
+const {
+  IssueSourceError,
+  featureSourceFromIssue,
+  fetchIssue,
+  formatIssueBrief,
+  looksLikeIssueUrl,
+  parseIssueUrl,
+} = require('../out/issues/issueSource.js');
 
 const fakeLogger = { info() {}, warn() {}, error() {}, show() {}, dispose() {} };
 
@@ -93,12 +101,192 @@ test('registry allocates unique numbers and persists stage state', async () => {
       worktreePath: path.join(root, 'wt'),
       specDir: 'specs/002-demo',
       number: second,
+      sourceIssue: {
+        provider: 'github',
+        url: 'https://github.com/owner/repo/issues/12',
+        projectPath: 'owner/repo',
+        number: 12,
+      },
     },
     'model-1',
   );
   await registry.setStageStatus(feature.id, 'specify', 'awaiting_review');
   assert.equal((await registry.getFeature(feature.id)).stages.specify.status, 'awaiting_review');
+  assert.deepEqual((await registry.getFeature(feature.id)).sourceIssue, {
+    provider: 'github',
+    url: 'https://github.com/owner/repo/issues/12',
+    projectPath: 'owner/repo',
+    number: 12,
+  });
   fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('parses GitHub and GitLab issue URLs into canonical sources', () => {
+  const github = parseIssueUrl('https://github.com/owner/repo/issues/123?utm_source=test#issuecomment-1');
+  assert.equal(github.provider, 'github');
+  assert.equal(github.projectPath, 'owner/repo');
+  assert.equal(github.number, 123);
+  assert.equal(github.label, 'owner/repo#123');
+  assert.equal(github.url, 'https://github.com/owner/repo/issues/123');
+  assert.equal(github.apiUrl, 'https://api.github.com/repos/owner/repo/issues/123');
+
+  const bare = parseIssueUrl('github.com/owner/repo/issues/7/');
+  assert.equal(bare.url, 'https://github.com/owner/repo/issues/7');
+  assert.equal(bare.number, 7);
+
+  const namedPull = parseIssueUrl('https://github.com/pull/pull/issues/3');
+  assert.equal(namedPull.label, 'pull/pull#3');
+
+  const gitlab = parseIssueUrl('https://www.gitlab.com/group/sub/project/-/issues/42');
+  assert.equal(gitlab.provider, 'gitlab');
+  assert.equal(gitlab.projectPath, 'group/sub/project');
+  assert.equal(gitlab.number, 42);
+  assert.equal(gitlab.label, 'group/sub/project#42');
+  assert.equal(gitlab.url, 'https://gitlab.com/group/sub/project/-/issues/42');
+  assert.equal(gitlab.apiUrl, 'https://gitlab.com/api/v4/projects/group%2Fsub%2Fproject/issues/42');
+
+  const legacy = parseIssueUrl('https://gitlab.com/group/project/issues/9');
+  assert.equal(legacy.url, 'https://gitlab.com/group/project/-/issues/9');
+
+  const namedMergeRequests = parseIssueUrl('https://gitlab.com/merge_requests/project/-/issues/4');
+  assert.equal(namedMergeRequests.label, 'merge_requests/project#4');
+
+  assert.equal(looksLikeIssueUrl('https://github.com/owner/repo/issues/1'), true);
+  assert.equal(looksLikeIssueUrl('github.com/owner/repo/issues/1'), true);
+  assert.equal(looksLikeIssueUrl('Add a login flow'), false);
+});
+
+test('reports unsupported and malformed issue URLs clearly', () => {
+  const cases = [
+    ['https://bitbucket.org/team/repo/issues/12', 'unsupported', /Unsupported issue source "bitbucket\.org"/],
+    ['https://example.com/issues/1', 'unsupported', /Unsupported issue source "example\.com"/],
+    ['ftp://github.com/owner/repo/issues/1', 'unsupported', /Unsupported URL scheme "ftp"/],
+    ['https://github.com/owner/repo/pull/12', 'malformed', /pull request, not an issue/],
+    ['https://github.com/owner/repo', 'malformed', /not an issue link/],
+    ['https://github.com/owner/repo/issues/abc', 'malformed', /positive integer/],
+    ['https://github.com/owner/repo/issues/0', 'malformed', /positive integer/],
+    ['https://github.com/owner/repo/issues/1/extra', 'malformed', /not an issue link/],
+    ['https://gitlab.com/group/project/-/merge_requests/4', 'malformed', /merge request, not an issue/],
+    ['https://gitlab.com/group/project/merge_requests/4', 'malformed', /merge request, not an issue/],
+    ['https://gitlab.com/group/project/-/issues/abc', 'malformed', /positive integer/],
+    ['https://gitlab.com/onlyone/-/issues/3', 'malformed', /invalid project path/],
+    ['not a url', 'malformed', /not a valid issue URL/],
+  ];
+  for (const [input, code, pattern] of cases) {
+    assert.throws(
+      () => parseIssueUrl(input),
+      (error) => error instanceof IssueSourceError && error.code === code && pattern.test(error.message),
+      input,
+    );
+  }
+});
+
+test('fetches GitHub issue details and builds the requirement brief', async () => {
+  const source = parseIssueUrl('https://github.com/owner/repo/issues/12');
+  let request;
+  const fetchImpl = async (url, init) => {
+    request = { url, init };
+    return new Response(
+      JSON.stringify({ title: '  Add login  ', body: 'Users need to sign in.\r\n\r\nSee notes.', state: 'open' }),
+      { status: 200, headers: { 'content-type': 'application/json' } },
+    );
+  };
+
+  const issue = await fetchIssue(source, { token: 'gh-secret', fetchImpl });
+  assert.equal(request.url, 'https://api.github.com/repos/owner/repo/issues/12');
+  assert.equal(request.init.headers.Authorization, 'Bearer gh-secret');
+  assert.equal(request.init.headers.Accept, 'application/vnd.github+json');
+  assert.equal(issue.title, 'Add login');
+  assert.equal(issue.body, 'Users need to sign in.\n\nSee notes.');
+  assert.equal(issue.state, 'open');
+  assert.deepEqual(featureSourceFromIssue(issue), {
+    provider: 'github',
+    url: 'https://github.com/owner/repo/issues/12',
+    projectPath: 'owner/repo',
+    number: 12,
+  });
+  assert.equal(formatIssueBrief(issue), 'Add login\n\nUsers need to sign in.\n\nSee notes.');
+});
+
+test('fetches GitLab issue details with an encoded project path', async () => {
+  const source = parseIssueUrl('https://gitlab.com/group/sub/project/-/issues/8');
+  let request;
+  const fetchImpl = async (url, init) => {
+    request = { url, init };
+    return new Response(JSON.stringify({ title: 'Export CSV', description: null, state: 'opened' }), { status: 200 });
+  };
+
+  const issue = await fetchIssue(source, { token: 'gl-secret', fetchImpl });
+  assert.equal(request.url, 'https://gitlab.com/api/v4/projects/group%2Fsub%2Fproject/issues/8');
+  assert.equal(request.init.headers['PRIVATE-TOKEN'], 'gl-secret');
+  assert.equal(issue.body, '');
+  assert.equal(issue.state, 'opened');
+  assert.equal(formatIssueBrief(issue), 'Export CSV');
+});
+
+test('reports inaccessible and failing issue requests clearly', async () => {
+  const source = parseIssueUrl('https://github.com/owner/repo/issues/404');
+  const respond =
+    (status, body = {}, headers = {}) =>
+    async () =>
+      new Response(JSON.stringify(body), { status, headers });
+
+  await assert.rejects(
+    () => fetchIssue(source, { fetchImpl: respond(404, { message: 'Not Found' }) }),
+    (error) =>
+      error instanceof IssueSourceError &&
+      error.code === 'inaccessible' &&
+      /Could not access GitHub issue owner\/repo#404/.test(error.message) &&
+      /private/.test(error.message),
+  );
+  await assert.rejects(
+    () => fetchIssue(source, { fetchImpl: respond(403, {}, { 'x-ratelimit-remaining': '0' }) }),
+    (error) => error instanceof IssueSourceError && error.code === 'unavailable' && /rate-limited/.test(error.message),
+  );
+  await assert.rejects(
+    () => fetchIssue(source, { fetchImpl: respond(401) }),
+    (error) =>
+      error instanceof IssueSourceError &&
+      error.code === 'inaccessible' &&
+      /rejected the credentials/.test(error.message),
+  );
+  await assert.rejects(
+    () => fetchIssue(source, { fetchImpl: respond(500) }),
+    (error) =>
+      error instanceof IssueSourceError &&
+      error.code === 'unavailable' &&
+      /unavailable right now \(HTTP 500\)/.test(error.message),
+  );
+  await assert.rejects(
+    () =>
+      fetchIssue(source, {
+        fetchImpl: async () => {
+          throw new Error('offline');
+        },
+      }),
+    (error) =>
+      error instanceof IssueSourceError && error.code === 'unavailable' && /Could not reach GitHub/.test(error.message),
+  );
+  await assert.rejects(
+    () => fetchIssue(source, { fetchImpl: respond(200, { title: 'PR', pull_request: { url: 'x' } }) }),
+    (error) => error instanceof IssueSourceError && error.code === 'unsupported' && /pull request/.test(error.message),
+  );
+  await assert.rejects(
+    () => fetchIssue(source, { fetchImpl: respond(200, { body: 'no title' }) }),
+    (error) =>
+      error instanceof IssueSourceError &&
+      error.code === 'inaccessible' &&
+      /does not include a title/.test(error.message),
+  );
+
+  const gitlab = parseIssueUrl('https://gitlab.com/group/project/-/issues/5');
+  await assert.rejects(
+    () => fetchIssue(gitlab, { fetchImpl: respond(404) }),
+    (error) =>
+      error instanceof IssueSourceError &&
+      /Could not access GitLab issue group\/project#5/.test(error.message) &&
+      /GITLAB_TOKEN/.test(error.message),
+  );
 });
 
 test('reconciliation detects missing and orphan worktrees', async () => {
