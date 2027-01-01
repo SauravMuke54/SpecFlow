@@ -1,4 +1,4 @@
-# SpecFlow for Spec Kit
+# SpecFlow
 
 Run the [spec-kit](https://github.com/github/spec-kit) workflow as review-gated stages inside VS Code — one git worktree per requirement, powered by the GitHub Copilot models already available in your editor.
 
