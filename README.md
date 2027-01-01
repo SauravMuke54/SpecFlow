@@ -8,6 +8,8 @@ SpecFlow turns a requirement into a reviewed specification, plan, task list, and
 
 Created by [Saurav Muke](https://github.com/SauravMuke54) · [LinkedIn](https://www.linkedin.com/in/saurav-muke-0613b1182/).
 
+[GitHub repository](https://github.com/SauravMuke54/SpecFlow) · [Issues](https://github.com/SauravMuke54/SpecFlow/issues) · [Releases](https://github.com/SauravMuke54/SpecFlow/releases)
+
 ## Screenshots
 
 <p align="center">
@@ -268,6 +270,8 @@ Deployment is automated by [`.github/workflows/pages.yml`](.github/workflows/pag
 
 Contributions are welcome! Read [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, project layout, design rules, and the pull-request checklist. By participating you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md). For security issues, follow [SECURITY.md](SECURITY.md).
 
+- [GitHub repository](https://github.com/SauravMuke54/SpecFlow) — source code and releases
+- [Issue tracker](https://github.com/SauravMuke54/SpecFlow/issues) — bug reports and feature requests
 - [Roadmap](docs/ROADMAP.md) — what is planned next
 - [Changelog](CHANGELOG.md) — release notes
 - [Security policy](SECURITY.md) — threat model and private reporting

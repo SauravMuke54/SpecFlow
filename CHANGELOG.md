@@ -7,6 +7,7 @@ All notable changes to SpecFlow are documented here. The format follows [Keep a 
 ### Added
 
 - **Create requirements from issue URLs:** **New Requirement** now offers **Write a requirement** (type a description manually) and **Import from GitHub or GitLab issue** (paste a GitHub `https://github.com/<owner>/<repo>/issues/<number>` or GitLab `https://gitlab.com/<group>/<project>/-/issues/<number>` URL to import its title and description as the requirement brief). The source issue URL is stored on the requirement and linked from the Overview card and feature panel. Unsupported, malformed, or inaccessible URLs fail with a clear error before anything is created; optional tokens (`GITHUB_TOKEN`/`GH_TOKEN`, VS Code GitHub sign-in, `GITLAB_TOKEN`/`GL_TOKEN`) unlock private issues and higher rate limits.
+- **Project metadata:** `package.json` now declares the GitHub `repository`, `homepage`, and `bugs` URLs, so the VSIX manifest exposes source, issue tracker, and support links in VS Code. README and the project website also link to the repository, issues, and releases, and the packaged README rewrites relative links/screenshots to the GitHub URL.
 
 ## 0.1.0 — 2026-12-29
 
