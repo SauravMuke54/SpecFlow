@@ -2,13 +2,22 @@
   "name": "specflow",
   "displayName": "SpecFlow for Spec Kit",
   "description": "Run the spec-kit workflow as review-gated stages in VS Code — one git worktree per requirement, powered by GitHub Copilot models.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "mukesaurav",
+  "icon": "resources/icon.png",
   "author": {
     "name": "Saurav Muke",
     "url": "https://github.com/SauravMuke54"
   },
   "license": "MIT",
+  "homepage": "https://github.com/SauravMuke54/SpecFlow#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SauravMuke54/SpecFlow.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SauravMuke54/SpecFlow/issues"
+  },
   "engines": {
     "vscode": "^1.100.0"
   },

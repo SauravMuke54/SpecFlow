@@ -94,7 +94,7 @@ For UI changes, also run the extension in the Extension Development Host (or ren
 
 ## Releasing (maintainers)
 
-1. Confirm `publisher` in `package.json` (`mukesaurav`) matches the verified Marketplace publisher ID, and add `repository`, `homepage`, and `bugs` URLs. Until `repository` is present, the VSIX build passes `--allow-missing-repository --no-rewrite-relative-links`; once it is present, vsce rewrites relative links and images in the packaged README to the repository URL.
+1. Confirm `publisher` in `package.json` (`mukesaurav`) matches the verified Marketplace publisher ID, and that `repository`, `homepage`, and `bugs` still point to `https://github.com/SauravMuke54/SpecFlow`. Because `repository` is present, vsce rewrites relative links and images in the packaged README to the repository URL; if it is ever removed, the VSIX build falls back to `--allow-missing-repository --no-rewrite-relative-links`.
 2. Update the version in `package.json` and add a matching `CHANGELOG.md` entry.
 3. Run `npm ci && npm test && npm run vsix`.
 4. Install the resulting `.vsix` in a clean VS Code profile and walk through the quick start steps, including **Initialize Spec Kit** and stage approval.

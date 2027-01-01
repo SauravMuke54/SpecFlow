@@ -126,7 +126,8 @@ export type DashboardToHostMessage =
   | { type: 'reconcile' }
   | { type: 'selectModel' }
   | { type: 'openSettings' }
-  | { type: 'buildVsix' };
+  | { type: 'buildVsix' }
+  | { type: 'openExternal'; href: string };
 
 export type FeatureToHostMessage =
   | { type: 'ready' }

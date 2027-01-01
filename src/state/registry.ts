@@ -111,6 +111,7 @@ export class Registry {
         baseSha: input.baseSha,
         worktreePath: input.worktreePath,
         specDir: input.specDir,
+        ...(input.sourceIssue ? { sourceIssue: input.sourceIssue } : {}),
         status: 'active',
         createdAt: now,
         updatedAt: now,

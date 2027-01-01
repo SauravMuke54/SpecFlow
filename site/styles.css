@@ -219,14 +219,15 @@ ol {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  color: #fff;
-  background: linear-gradient(135deg, #8f7bff, #4ad7ff);
+  overflow: hidden;
   box-shadow: 0 8px 24px rgba(112, 110, 255, 0.4);
+  flex: none;
 }
 
-.brand-mark svg {
-  width: 21px;
-  height: 21px;
+.brand-mark img {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .version-pill {

@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: SpecFlow repository on GitHub
+    url: https://github.com/SauravMuke54/SpecFlow
+    about: Browse the source code, documentation, and releases.
   - name: Author — Saurav Muke on GitHub
     url: https://github.com/SauravMuke54
     about: Learn more about the author of SpecFlow.

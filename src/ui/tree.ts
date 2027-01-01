@@ -32,7 +32,12 @@ export class FeatureTreeItem extends vscode.TreeItem {
           ? `Next: ${STAGE_DEFINITIONS[next].label}`
           : 'Complete';
       this.description = `${stageHint} · ${feature.branch}`;
-      this.tooltip = `${feature.title}\n${feature.worktreePath}`;
+      const tooltip = [feature.title];
+      if (feature.sourceIssue) {
+        tooltip.push(`Source issue: ${feature.sourceIssue.url}`);
+      }
+      tooltip.push(feature.worktreePath);
+      this.tooltip = tooltip.join('\n');
       this.contextValue = 'feature';
       this.iconPath = new vscode.ThemeIcon(feature.worktreeMissing ? 'warning' : GROUP_ICONS[group]);
       this.command = { command: 'specflow.openFeature', title: 'Open Feature', arguments: [feature.id] };

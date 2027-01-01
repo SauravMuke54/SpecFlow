@@ -1,4 +1,4 @@
-import type { StageStatus } from '../types';
+import type { FeatureSourceIssue, StageStatus } from '../types';
 
 declare global {
   function acquireVsCodeApi<T = unknown>(): {
@@ -78,12 +78,29 @@ export const ICONS = {
   history: icon('<path d="M2.8 8a5.2 5.2 0 1 0 1.5-3.65"/><path d="M2.7 2.8v2.6h2.6"/><path d="M8 5.1v3.1l2.1 1.3"/>'),
 };
 
-export const BRAND_LOGO = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <path d="M4 5h7a3 3 0 0 1 3 3v11a2.5 2.5 0 0 0 2.5-2.5V8" />
-  <path d="M4 5v11a3 3 0 0 0 3 3h10" />
-  <path d="M9 9h4M9 13h4" />
-  <circle cx="20" cy="6" r="2" />
+export const BRAND_LOGO = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <defs>
+    <mask id="sf-gate-cut">
+      <rect width="24" height="24" fill="#fff" />
+      <rect x="2.4" y="11.2" width="19.2" height="2.8" rx="1.4" fill="#000" />
+      <circle cx="18.1" cy="18.1" r="3.95" fill="#000" />
+    </mask>
+    <mask id="sf-check-cut">
+      <rect width="24" height="24" fill="#fff" />
+      <path d="M16.45 18.1l1.1 1.1 2.05-2.3" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </mask>
+  </defs>
+  <g mask="url(#sf-gate-cut)">
+    <rect x="5.4" y="3.7" width="10.4" height="13.8" rx="2" />
+    <path d="M8 7.2h4.2M8 9.9h3.4" />
+  </g>
+  <path d="M3.3 12.6h17" stroke-width="1.8" />
+  <circle cx="18.1" cy="18.1" r="3.5" fill="currentColor" stroke="none" mask="url(#sf-check-cut)" />
 </svg>`;
+
+export function sourceIssueLabel(source: FeatureSourceIssue): string {
+  return `${source.provider === 'github' ? 'GitHub' : 'GitLab'} · ${source.projectPath}#${source.number}`;
+}
 
 export function statusLabel(status: StageStatus): string {
   switch (status) {

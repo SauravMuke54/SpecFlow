@@ -65,9 +65,10 @@ if (!requested) {
 await mkdir(path.dirname(outPath), { recursive: true });
 
 // With a `repository` field, vsce rewrites relative README links/images to the
-// published repository URL. Before the repository exists, keep the relative
-// links as-is (the docs and screenshots are included in the VSIX so VS Code can
-// still render them) instead of failing the package step.
+// published repository URL. If the field is missing (for example in a stripped
+// copy), keep the relative links as-is — the docs and screenshots are included
+// in the VSIX so VS Code can still render them — instead of failing the package
+// step.
 const hasRepository = Boolean(pkg.repository);
 const repositoryArgs = hasRepository ? [] : ['--allow-missing-repository', '--no-rewrite-relative-links'];
 

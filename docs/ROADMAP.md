@@ -1,6 +1,6 @@
 # Roadmap
 
-SpecFlow is at **0.1.0 — public preview**. The core loop works end to end for one requirement: create a worktree, run Specify → Plan → Tasks, preview artifacts in the extension, approve or request changes, and continue. The items below are the direction for upcoming releases, in rough priority order. Nothing here is a commitment; discuss and propose changes in an issue before starting large work.
+SpecFlow is at **0.2.0 — public preview**. The core loop works end to end for one requirement: create a worktree, run Specify → Plan → Tasks, preview artifacts in the extension, approve or request changes, and continue. The items below are the direction for upcoming releases, in rough priority order. Nothing here is a commitment; discuss and propose changes in an issue before starting large work.
 
 ## Near term
 

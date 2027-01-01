@@ -11,6 +11,7 @@ import {
   ICONS,
   pillHtml,
   showToast,
+  sourceIssueLabel,
   statusLabel,
   type Tone,
 } from './shared';
@@ -130,6 +131,10 @@ function renderCard(feature: FeatureRecord): string {
   const label = FEATURE_GROUP_LABELS[group];
   const action = primaryAction(feature);
   const error = featureError(feature);
+  const source = feature.sourceIssue;
+  const sourceLink = source
+    ? `<a class="source-link" href="${escapeHtml(source.url)}" data-external-link target="_blank" rel="noreferrer" title="Open source issue: ${escapeHtml(source.url)}">${ICONS.external}<span>${escapeHtml(sourceIssueLabel(source))}</span></a>`
+    : '';
   const classes = ['card'];
   if (feature.worktreeMissing) {
     classes.push('is-missing');
@@ -145,6 +150,7 @@ function renderCard(feature: FeatureRecord): string {
       </div>
       <h3 class="card-title">${escapeHtml(feature.title)}</h3>
       <div class="branch">${ICONS.branch}<span title="${escapeHtml(feature.branch)}">${escapeHtml(feature.branch)}</span></div>
+      ${sourceLink}
       ${renderPipeline(feature)}
       <div class="card-meta">
         <span class="stage-hint">${stageHint(feature)}</span>
@@ -334,6 +340,17 @@ function handleClick(event: MouseEvent): void {
     const value = filterButton.dataset.filter;
     if (value === 'all' || value === 'active' || value === 'review') {
       setFilter(value);
+    }
+    return;
+  }
+
+  const externalLink = target.closest<HTMLAnchorElement>('a[data-external-link]');
+  if (externalLink) {
+    event.preventDefault();
+    event.stopPropagation();
+    const href = externalLink.getAttribute('href')?.trim() ?? '';
+    if (/^https?:\/\//i.test(href)) {
+      post({ type: 'openExternal', href });
     }
     return;
   }

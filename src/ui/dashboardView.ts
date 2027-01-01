@@ -174,6 +174,13 @@ export class DashboardViewProvider implements vscode.WebviewViewProvider, vscode
         case 'buildVsix':
           await vscode.commands.executeCommand('specflow.buildVsix');
           break;
+        case 'openExternal': {
+          const href = typeof raw.href === 'string' ? raw.href.trim() : '';
+          if (href.length <= 2048 && /^https?:\/\//i.test(href)) {
+            await vscode.env.openExternal(vscode.Uri.parse(href));
+          }
+          break;
+        }
       }
     } catch (error) {
       const message = toErrorMessage(error);
